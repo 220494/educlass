@@ -534,18 +534,56 @@
                 <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-lg font-bold text-slate-900">Rekap Jawaban & Nilai Otomatis Siswa</h2>
+                            <h2 class="text-lg font-bold text-slate-900">Laporan Nilai & Analisis Per Butir Soal</h2>
                             <p id="teacher-grade-summary" class="text-xs font-bold text-slate-500">Total pengumpulan: 0 siswa</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                             <button id="btn-auto-grade-all" onclick="autoGradeAllSubmissions()" class="flex-1 sm:flex-initial justify-center px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-2">
                                 <i class="fa-solid fa-wand-magic-sparkles"></i> Koreksi Semua
                             </button>
+                            <button onclick="exportItemAnalysisCSV()" class="flex-1 sm:flex-initial justify-center px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-chart-column"></i> Unduh Analisis Butir (CSV)
+                            </button>
                             <button onclick="exportGradesCSV()" class="flex-1 sm:flex-initial justify-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-2">
-                                <i class="fa-solid fa-file-csv"></i> Unduh CSV
+                                <i class="fa-solid fa-file-csv"></i> Unduh Rekap Nilai (CSV)
                             </button>
                         </div>
                     </div>
+
+                    <!-- Filter Tugas & Pengurutan Laporan Nilai -->
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                        <div class="sm:col-span-5">
+                            <label for="grade-filter-task" class="block text-[11px] font-extrabold text-slate-700 mb-1">
+                                <i class="fa-solid fa-filter text-indigo-600"></i> Pilih Tugas / Ujian untuk Laporan & Analisis Butir
+                            </label>
+                            <select id="grade-filter-task" onchange="onGradeReportFilterChange()" class="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:border-indigo-500 focus:outline-none">
+                                <option value="all">Semua Tugas / Ujian</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label for="grade-sort-by" class="block text-[11px] font-extrabold text-slate-700 mb-1">
+                                <i class="fa-solid fa-arrow-down-a-z text-emerald-600"></i> Urutkan Daftar Siswa Berdasarkan
+                            </label>
+                            <select id="grade-sort-by" onchange="onGradeReportSortChange()" class="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:border-indigo-500 focus:outline-none">
+                                <option value="name_asc" selected>Nama Siswa (A → Z)</option>
+                                <option value="name_desc">Nama Siswa (Z → A)</option>
+                                <option value="score_desc">Nilai Tertinggi → Terendah</option>
+                                <option value="score_asc">Nilai Terendah → Tertinggi</option>
+                                <option value="newest">Waktu Pengumpulan Terbaru</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label for="grade-search-student" class="block text-[11px] font-extrabold text-slate-700 mb-1">
+                                <i class="fa-solid fa-magnifying-glass text-amber-600"></i> Cari Nama Siswa
+                            </label>
+                            <input id="grade-search-student" type="text" oninput="onGradeReportSearchChange()" placeholder="Ketik nama siswa..." class="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:border-indigo-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Panel Analisis Per Butir Soal (Matriks Siswa x Nomor Soal & Persentase Ketuntasan) -->
+                    <div id="teacher-item-analysis-panel" class="rounded-2xl border-2 border-indigo-200 bg-indigo-50/40 p-4 space-y-3"></div>
+
+                    <!-- Daftar Kartu Jawaban & Input Nilai Manual/Otomatis -->
                     <div id="teacher-submissions-list" class="space-y-3"></div>
                 </div>
 
@@ -918,6 +956,9 @@
             focusTabSwitchCount: 0,
             activeParsedQuestions: [],
             activeSelectedOptions: {},
+            gradeFilterTaskId: 'all',
+            gradeSortBy: 'name_asc',
+            gradeSearchQuery: '',
             groqApiKey: '',
             pendingAttachment: null,
             firebaseApp: null,
@@ -2895,15 +2936,299 @@ KUNCI_JAWABAN:
             showToast(`Berhasil mengoreksi otomatis ${mySubs.length} jawaban siswa!`, '🎉');
         };
 
+        window.onGradeReportFilterChange = function() {
+            appState.gradeFilterTaskId = document.getElementById('grade-filter-task')?.value || 'all';
+            renderTeacherLists();
+        };
+
+        window.onGradeReportSortChange = function() {
+            appState.gradeSortBy = document.getElementById('grade-sort-by')?.value || 'name_asc';
+            renderTeacherLists();
+        };
+
+        window.onGradeReportSearchChange = function() {
+            appState.gradeSearchQuery = (document.getElementById('grade-search-student')?.value || '').trim().toLowerCase();
+            renderTeacherLists();
+        };
+
+        function getFilteredAndSortedSubmissions(tid) {
+            let list = appState.submissions.filter(s => s.teacherId === tid);
+
+            if (appState.gradeFilterTaskId && appState.gradeFilterTaskId !== 'all') {
+                list = list.filter(s => s.taskId === appState.gradeFilterTaskId);
+            }
+
+            if (appState.gradeSearchQuery) {
+                list = list.filter(s => String(s.studentName || '').toLowerCase().includes(appState.gradeSearchQuery));
+            }
+
+            const sortMode = appState.gradeSortBy || 'name_asc';
+            list.sort((a, b) => {
+                if (sortMode === 'name_asc') {
+                    return String(a.studentName || '').localeCompare(String(b.studentName || ''), 'id', { sensitivity: 'base' });
+                }
+                if (sortMode === 'name_desc') {
+                    return String(b.studentName || '').localeCompare(String(a.studentName || ''), 'id', { sensitivity: 'base' });
+                }
+                if (sortMode === 'score_desc') {
+                    const sa = a.score !== '' && !isNaN(Number(a.score)) ? Number(a.score) : -1;
+                    const sb = b.score !== '' && !isNaN(Number(b.score)) ? Number(b.score) : -1;
+                    return sb - sa;
+                }
+                if (sortMode === 'score_asc') {
+                    const sa = a.score !== '' && !isNaN(Number(a.score)) ? Number(a.score) : 999;
+                    const sb = b.score !== '' && !isNaN(Number(b.score)) ? Number(b.score) : 999;
+                    return sa - sb;
+                }
+                return 0;
+            });
+
+            return list;
+        }
+
+        function computeSubmissionItemStatuses(sub, task) {
+            const keyMap = parseAnswerKeyMap(task?.answerKey || '');
+            const keyNumbers = Object.keys(keyMap).sort((a, b) => Number(a) - Number(b));
+            const statusMap = {};
+
+            if (Array.isArray(sub.autoGradeBreakdown) && sub.autoGradeBreakdown.length > 0) {
+                sub.autoGradeBreakdown.forEach(b => {
+                    statusMap[String(b.number)] = {
+                        status: b.isCorrect ? 'correct' : (b.partial ? 'partial' : 'wrong'),
+                        studentDisplay: b.studentDisplay || '-',
+                        expectedDisplay: b.expectedDisplay || keyMap[String(b.number)] || '-'
+                    };
+                });
+            }
+
+            const structured = (Array.isArray(sub.structuredAnswers) && sub.structuredAnswers.length > 0)
+                ? sub.structuredAnswers
+                : reconstructStructuredAnswersFromText(sub.answer, task);
+
+            keyNumbers.forEach(qNum => {
+                if (statusMap[qNum]) return;
+                const expectedRaw = keyMap[qNum];
+                const ansItem = structured.find(it => String(it.number) === qNum);
+                if (!ansItem) {
+                    statusMap[qNum] = {
+                        status: 'empty',
+                        studentDisplay: 'Kosong',
+                        expectedDisplay: expectedRaw
+                    };
+                    return;
+                }
+                if (ansItem.type === 'mcq') {
+                    const expectedLetter = expectedRaw.trim().charAt(0).toUpperCase();
+                    const studentLetter = String(ansItem.choice || '').trim().toUpperCase();
+                    const isCorrect = studentLetter === expectedLetter;
+                    statusMap[qNum] = {
+                        status: isCorrect ? 'correct' : 'wrong',
+                        studentDisplay: studentLetter,
+                        expectedDisplay: expectedLetter
+                    };
+                } else {
+                    const ratio = computeKeywordSimilarity(ansItem.textAnswer, expectedRaw);
+                    statusMap[qNum] = {
+                        status: ratio >= 0.65 ? 'correct' : (ratio >= 0.35 ? 'partial' : 'wrong'),
+                        studentDisplay: ansItem.textAnswer || '-',
+                        expectedDisplay: expectedRaw
+                    };
+                }
+            });
+
+            return { keyNumbers, statusMap };
+        }
+
+        function renderItemAnalysisSection(tid, myTasks, filteredSubs) {
+            const panel = document.getElementById('teacher-item-analysis-panel');
+            if (!panel) return;
+
+            const filterSelect = document.getElementById('grade-filter-task');
+            if (filterSelect) {
+                const currentVal = appState.gradeFilterTaskId || 'all';
+                filterSelect.innerHTML = `<option value="all">Semua Tugas / Ujian (${myTasks.length})</option>` +
+                    myTasks.map(t => `<option value="${t.id}">${escapeHTML(t.subject)} — ${escapeHTML(t.title)}</option>`).join('');
+                if (currentVal !== 'all' && myTasks.some(t => t.id === currentVal)) {
+                    filterSelect.value = currentVal;
+                } else {
+                    appState.gradeFilterTaskId = 'all';
+                    filterSelect.value = 'all';
+                }
+            }
+
+            if (myTasks.length === 0) {
+                panel.innerHTML = '<p class="text-xs font-bold text-slate-600">Buat tugas/soal terlebih dahulu untuk melihat laporan analisis per butir soal.</p>';
+                return;
+            }
+
+            let targetTask = null;
+            if (appState.gradeFilterTaskId !== 'all') {
+                targetTask = myTasks.find(t => t.id === appState.gradeFilterTaskId);
+            } else if (filteredSubs.length > 0) {
+                targetTask = myTasks.find(t => t.id === filteredSubs[0].taskId) || myTasks[0];
+            } else {
+                targetTask = myTasks[0];
+            }
+
+            if (!targetTask) {
+                panel.innerHTML = '<p class="text-xs font-bold text-slate-600">Pilih tugas pada filter di atas untuk melihat analisis butir soal.</p>';
+                return;
+            }
+
+            const taskSubs = filteredSubs.filter(s => s.taskId === targetTask.id);
+            const parsedQ = parseTaskDescriptionToQuestions(targetTask.description);
+            const keyMap = parseAnswerKeyMap(targetTask.answerKey || '');
+            const qNumbersSet = new Set([
+                ...parsedQ.questions.map(q => String(q.number)),
+                ...Object.keys(keyMap)
+            ]);
+            const qNumbers = Array.from(qNumbersSet).sort((a, b) => Number(a) - Number(b));
+
+            if (qNumbers.length === 0) {
+                panel.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold text-indigo-950"><i class="fa-solid fa-chart-pie text-indigo-600"></i> Analisis Per Butir Soal: ${escapeHTML(targetTask.title)}</h3>
+                    </div>
+                    <p class="text-xs text-slate-600">Tugas ini berbentuk uraian bebas tanpa penomoran butir soal (1, 2, 3...).</p>
+                `;
+                return;
+            }
+
+            const itemStats = qNumbers.map(qNum => {
+                let correct = 0;
+                let partial = 0;
+                let wrong = 0;
+                taskSubs.forEach(sub => {
+                    const { statusMap } = computeSubmissionItemStatuses(sub, targetTask);
+                    const st = statusMap[qNum]?.status;
+                    if (st === 'correct') correct++;
+                    else if (st === 'partial') partial++;
+                    else if (st === 'wrong' || st === 'empty') wrong++;
+                });
+                const total = taskSubs.length;
+                const pct = total > 0 ? Math.round(((correct + partial * 0.5) / total) * 100) : 0;
+                let category = 'Belum Ada Data';
+                let catBadge = 'bg-slate-200 text-slate-700';
+                if (total > 0) {
+                    if (pct >= 75) {
+                        category = 'Mudah / Tuntas';
+                        catBadge = 'bg-emerald-100 text-emerald-800';
+                    } else if (pct >= 45) {
+                        category = 'Sedang';
+                        catBadge = 'bg-amber-100 text-amber-800';
+                    } else {
+                        category = 'Sukar (Perlu Pengayaan)';
+                        catBadge = 'bg-rose-100 text-rose-800';
+                    }
+                }
+                return { qNum, correct, partial, wrong, total, pct, category, catBadge, key: keyMap[qNum] || '-' };
+            });
+
+            panel.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-indigo-950 flex items-center gap-1.5">
+                            <i class="fa-solid fa-chart-column text-indigo-600"></i> Analisis Per Butir Soal: ${escapeHTML(targetTask.title)}
+                        </h3>
+                        <p class="text-[11px] font-semibold text-indigo-800">
+                            ${appState.gradeFilterTaskId === 'all' ? 'Menampilkan analisis tugas terbaru (pilih tugas lain pada dropdown filter di atas).' : 'Diurutkan sesuai pilihan urutan siswa di atas.'}
+                        </p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-white border border-indigo-200 text-xs font-extrabold text-indigo-900">
+                        Peserta: ${taskSubs.length} Siswa • ${qNumbers.length} Butir Soal
+                    </span>
+                </div>
+
+                <!-- Ringkasan Tingkat Ketuntasan Tiap Butir Soal -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+                    ${itemStats.map(st => `
+                        <div class="bg-white rounded-xl p-2.5 border border-indigo-200 shadow-2xs space-y-1">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-900">Soal No. ${escapeHTML(st.qNum)}</span>
+                                <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">Kunci: ${escapeHTML(st.key)}</span>
+                            </div>
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-lg font-heading font-bold text-indigo-700">${st.pct}%</span>
+                                <span class="text-[10px] font-bold text-slate-500">Benar: ${st.correct}/${st.total}</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full ${st.pct >= 75 ? 'bg-emerald-500' : st.pct >= 45 ? 'bg-amber-500' : 'bg-rose-500'}" style="width: ${st.pct}%"></div>
+                            </div>
+                            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.catBadge}">${st.category}</span>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <!-- Tabel Matriks Laporan Nilai & Jawaban Per Butir Soal (Diurutkan Per Nama) -->
+                ${taskSubs.length === 0 ? `
+                    <div class="bg-white rounded-xl p-4 text-center text-xs font-bold text-slate-500 border border-dashed border-indigo-200">
+                        Belum ada siswa yang mengumpulkan tugas "${escapeHTML(targetTask.title)}".
+                    </div>
+                ` : `
+                    <div class="bg-white rounded-xl border border-indigo-200 overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-indigo-100/80 text-indigo-950 border-b border-indigo-200">
+                                    <th class="py-2.5 px-3 font-extrabold w-10">No</th>
+                                    <th class="py-2.5 px-3 font-extrabold min-w-[160px]">Nama Siswa</th>
+                                    ${qNumbers.map(n => `<th class="py-2.5 px-2 font-extrabold text-center min-w-[46px]">S${escapeHTML(n)}</th>`).join('')}
+                                    <th class="py-2.5 px-3 font-extrabold text-center">Benar</th>
+                                    <th class="py-2.5 px-3 font-extrabold text-center">Nilai</th>
+                                    <th class="py-2.5 px-3 font-extrabold text-center">Predikat</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${taskSubs.map((sub, idx) => {
+                                    const { statusMap } = computeSubmissionItemStatuses(sub, targetTask);
+                                    let correctCount = 0;
+                                    const cells = qNumbers.map(n => {
+                                        const info = statusMap[n];
+                                        if (!info) return `<td class="py-2 px-2 text-center text-slate-400">-</td>`;
+                                        if (info.status === 'correct') {
+                                            correctCount++;
+                                            return `<td class="py-2 px-2 text-center" title="Jawaban: ${escapeHTML(info.studentDisplay)} (Benar)"><span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold">✓</span></td>`;
+                                        }
+                                        if (info.status === 'partial') {
+                                            return `<td class="py-2 px-2 text-center" title="Jawaban: ${escapeHTML(info.studentDisplay)} (Mendekati)"><span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-100 text-amber-800 font-extrabold">~</span></td>`;
+                                        }
+                                        return `<td class="py-2 px-2 text-center" title="Jawaban: ${escapeHTML(info.studentDisplay)} | Kunci: ${escapeHTML(info.expectedDisplay)}"><span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-rose-100 text-rose-700 font-extrabold">✕</span></td>`;
+                                    }).join('');
+
+                                    const scoreNum = Number(sub.score);
+                                    const isTuntas = !isNaN(scoreNum) && scoreNum >= 70;
+                                    return `
+                                        <tr class="hover:bg-slate-50/90">
+                                            <td class="py-2 px-3 font-bold text-slate-500">${idx + 1}</td>
+                                            <td class="py-2 px-3 font-extrabold text-slate-900">${escapeHTML(sub.studentName)}</td>
+                                            ${cells}
+                                            <td class="py-2 px-3 text-center font-bold text-slate-700">${correctCount}/${qNumbers.length}</td>
+                                            <td class="py-2 px-3 text-center font-heading font-bold text-sm text-indigo-700">${escapeHTML(sub.score || '-')}</td>
+                                            <td class="py-2 px-3 text-center">
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isTuntas ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                                    ${isTuntas ? 'Tuntas' : 'Bimbingan'}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `}
+            `;
+        }
+
         function updateGradeSummary() {
             if (!appState.currentTeacher) return;
-            const mySubs = appState.submissions.filter(s => s.teacherId === appState.currentTeacher.id);
+            const mySubs = getFilteredAndSortedSubmissions(appState.currentTeacher.id);
             const total = mySubs.length;
             const graded = mySubs.filter(s => s.score !== '' && !isNaN(Number(s.score)));
             const avg = graded.length > 0
                 ? (graded.reduce((acc, cur) => acc + Number(cur.score), 0) / graded.length).toFixed(1)
                 : '-';
-            document.getElementById('teacher-grade-summary').textContent = `Total pengumpulan (${appState.currentTeacher.room}): ${total} siswa | Rata-rata nilai: ${avg}`;
+            const highest = graded.length > 0 ? Math.max(...graded.map(s => Number(s.score))) : '-';
+            const lowest = graded.length > 0 ? Math.min(...graded.map(s => Number(s.score))) : '-';
+            document.getElementById('teacher-grade-summary').textContent = `Menampilkan ${total} laporan (${appState.currentTeacher.room}) • Rata-rata: ${avg} • Tertinggi: ${highest} • Terendah: ${lowest}`;
         }
 
         function renderTeacherLists() {
@@ -2914,7 +3239,7 @@ KUNCI_JAWABAN:
                 .filter(t => t.teacherId === tid)
                 .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
             const myMaterials = appState.materials.filter(m => m.teacherId === tid);
-            const mySubs = appState.submissions.filter(s => s.teacherId === tid);
+            const mySubs = getFilteredAndSortedSubmissions(tid);
             const myActivities = appState.activities.filter(a => a.teacherId === tid);
 
             // Daftar Tugas & Soal Guru
@@ -2948,15 +3273,17 @@ KUNCI_JAWABAN:
                     </div>
                 `).join('');
 
-            // Daftar Rekap Nilai Siswa
+            // Render Analisis Per Butir Soal & Daftar Rekap Nilai Siswa
+            renderItemAnalysisSection(tid, myTasks, mySubs);
             updateGradeSummary();
             const subContainer = document.getElementById('teacher-submissions-list');
             subContainer.innerHTML = mySubs.length === 0
-                ? `<div class="p-6 text-center rounded-2xl border-2 border-dashed border-slate-200 text-sm text-slate-500">Belum ada tugas yang dikumpulkan siswa di ${escapeHTML(appState.currentTeacher.room)}.</div>`
-                : mySubs.map(sub => `
+                ? `<div class="p-6 text-center rounded-2xl border-2 border-dashed border-slate-200 text-sm text-slate-500">Belum ada tugas yang dikumpulkan siswa sesuai filter di ${escapeHTML(appState.currentTeacher.room)}.</div>`
+                : mySubs.map((sub, idx) => `
                     <div class="p-4 rounded-2xl border-2 border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div class="space-y-1 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-extrabold">#${idx + 1}</span>
                                 <span class="font-bold text-slate-900 text-sm">${escapeHTML(sub.studentName)}</span>
                                 <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold">${escapeHTML(sub.studentClass)}</span>
                                 <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-xs font-bold">${escapeHTML(sub.subject)}</span>
@@ -3010,16 +3337,17 @@ KUNCI_JAWABAN:
                 `).join('');
         }
 
-        // Export CSV Rekap Nilai Khusus Akun Guru Aktif
+        // Export CSV Rekap Nilai Khusus Akun Guru Aktif (Mengikuti Urutan & Filter Aktif)
         window.exportGradesCSV = function() {
             if (!appState.currentTeacher) return;
-            const mySubs = appState.submissions.filter(s => s.teacherId === appState.currentTeacher.id);
+            const mySubs = getFilteredAndSortedSubmissions(appState.currentTeacher.id);
             if (mySubs.length === 0) {
                 showToast('Belum ada data jawaban siswa di kelas Anda untuk diunduh.', '⚠️');
                 return;
             }
-            const headers = ['Nama Siswa', 'Kelas', 'Mata Pelajaran', 'Judul Tugas', 'Waktu Kumpul', 'Jawaban', 'Metode Koreksi', 'Nilai'];
-            const rows = mySubs.map(s => [
+            const headers = ['No', 'Nama Siswa', 'Kelas', 'Mata Pelajaran', 'Judul Tugas', 'Waktu Kumpul', 'Jawaban', 'Metode Koreksi', 'Nilai'];
+            const rows = mySubs.map((s, idx) => [
+                `"${idx + 1}"`,
                 `"${(s.studentName || '').replace(/"/g, '""')}"`,
                 `"${(s.studentClass || '').replace(/"/g, '""')}"`,
                 `"${(s.subject || '').replace(/"/g, '""')}"`,
@@ -3039,6 +3367,83 @@ KUNCI_JAWABAN:
             a.click();
             URL.revokeObjectURL(url);
             showToast('File Rekap Nilai CSV berhasil diunduh!', '📥');
+        };
+
+        // Export CSV Laporan Analisis Per Butir Soal
+        window.exportItemAnalysisCSV = function() {
+            if (!appState.currentTeacher) return;
+            const tid = appState.currentTeacher.id;
+            const myTasks = appState.tasks.filter(t => t.teacherId === tid);
+            const filteredSubs = getFilteredAndSortedSubmissions(tid);
+
+            if (myTasks.length === 0) {
+                showToast('Belum ada tugas untuk dianalisis.', '⚠️');
+                return;
+            }
+
+            const targetTask = appState.gradeFilterTaskId !== 'all'
+                ? myTasks.find(t => t.id === appState.gradeFilterTaskId)
+                : (filteredSubs.length > 0 ? myTasks.find(t => t.id === filteredSubs[0].taskId) : myTasks[0]);
+
+            if (!targetTask) return;
+
+            const taskSubs = filteredSubs.filter(s => s.taskId === targetTask.id);
+            const parsedQ = parseTaskDescriptionToQuestions(targetTask.description);
+            const keyMap = parseAnswerKeyMap(targetTask.answerKey || '');
+            const qNumbers = Array.from(new Set([
+                ...parsedQ.questions.map(q => String(q.number)),
+                ...Object.keys(keyMap)
+            ])).sort((a, b) => Number(a) - Number(b));
+
+            const headers = [
+                'No',
+                'Nama Siswa',
+                'Kelas',
+                ...qNumbers.map(n => `Soal_${n} (Kunci:${keyMap[n] || '-'})`),
+                'Jumlah Benar',
+                'Nilai Akhir',
+                'Keterangan'
+            ];
+
+            const rows = taskSubs.map((sub, idx) => {
+                const { statusMap } = computeSubmissionItemStatuses(sub, targetTask);
+                let correctCount = 0;
+                const itemCols = qNumbers.map(n => {
+                    const info = statusMap[n];
+                    if (!info) return '"-"';
+                    if (info.status === 'correct') {
+                        correctCount++;
+                        return `"1 (Benar: ${String(info.studentDisplay).replace(/"/g, '""')})"`;
+                    }
+                    if (info.status === 'partial') {
+                        return `"0.5 (Mendekati: ${String(info.studentDisplay).replace(/"/g, '""')})"`;
+                    }
+                    return `"0 (Salah: ${String(info.studentDisplay).replace(/"/g, '""')})"`;
+                });
+                const scoreNum = Number(sub.score);
+                const ket = !isNaN(scoreNum) && scoreNum >= 70 ? 'Tuntas' : 'Perlu Bimbingan';
+
+                return [
+                    `"${idx + 1}"`,
+                    `"${(sub.studentName || '').replace(/"/g, '""')}"`,
+                    `"${(sub.studentClass || '').replace(/"/g, '""')}"`,
+                    ...itemCols,
+                    `"${correctCount}/${qNumbers.length}"`,
+                    `"${sub.score || '0'}"`,
+                    `"${ket}"`
+                ].join(',');
+            });
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const safeTaskName = targetTask.title.replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 30);
+            a.download = `Analisis_Butir_${appState.currentTeacher.room.replace(/\s+/g, '_')}_${safeTaskName}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('File CSV Analisis Per Butir Soal berhasil diunduh!', '📊');
         };
 
         // Pengaturan Groq AI & Cloud Database
