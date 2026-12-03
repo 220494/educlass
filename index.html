@@ -10,6 +10,21 @@
     <title>EduClass - Portal Belajar Ceria Anak SD</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    screens: {
+                        xs: '420px'
+                    },
+                    boxShadow: {
+                        '2xs': '0 1px 2px 0 rgb(0 0 0 / 0.04)',
+                        'xs': '0 1px 3px 0 rgb(0 0 0 / 0.06)'
+                    }
+                }
+            }
+        };
+    </script>
     <!-- SheetJS untuk Export Excel (.xlsx) Asli Per Kolom -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- Font Awesome Icons -->
@@ -38,6 +53,8 @@
             padding-top: env(safe-area-inset-top, 0px);
             padding-left: env(safe-area-inset-left, 0px);
             padding-right: env(safe-area-inset-right, 0px);
+            overflow-x: hidden;
+            width: 100%;
         }
         h1, h2, h3, h4, .font-heading {
             font-family: 'Fredoka', sans-serif;
@@ -147,22 +164,21 @@
         </div>
     </header>
 
-    <!-- Main Container (Diberi ruang bawah ekstra di mobile agar tidak tertutup bilah navigasi jempol) -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28 sm:pb-12">
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28 sm:pb-12 min-w-0">
 
         <!-- ==================== HALAMAN SISWA ==================== -->
-        <section id="view-student" class="space-y-5 sm:space-y-7">
+        <section id="view-student" class="space-y-5 sm:space-y-7 min-w-0">
 
             <!-- Hero Banner Petualangan Belajar Anak -->
             <div id="sec-hero" class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-sky-400 via-indigo-500 to-fuchsia-500 p-5 sm:p-8 text-white shadow-xl border-4 border-white">
-                <!-- Dekorasi Ceria -->
                 <div class="absolute -right-8 -top-8 w-44 h-44 rounded-full bg-yellow-300/30 blur-xl pointer-events-none"></div>
                 <div class="absolute -left-6 -bottom-10 w-36 h-36 rounded-full bg-emerald-300/25 blur-xl pointer-events-none"></div>
                 <div class="absolute right-4 top-3 sm:right-12 sm:bottom-3 text-4xl sm:text-7xl opacity-35 select-none pointer-events-none animate-float">🚀</div>
                 <div class="hidden sm:block absolute right-40 top-4 text-4xl opacity-30 select-none pointer-events-none">🌈</div>
 
                 <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-                    <div class="max-w-2xl space-y-2.5">
+                    <div class="max-w-2xl space-y-2.5 min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
                             <span id="student-greeting-pill" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-yellow-300 text-amber-950 text-xs font-extrabold shadow-sm">
                                 <span class="animate-wiggle inline-block">👋</span> Halo Anak Hebat!
@@ -170,8 +186,11 @@
                             <button onclick="openInteractiveQuizModal()" class="kid-btn inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-emerald-950 text-xs font-extrabold transition cursor-pointer border-2 border-white/70">
                                 <span>🎮</span> Main Kuis Bintang (+2 ⭐)
                             </button>
+                            <button onclick="scrollToStudentSection('sec-leaderboard')" class="kid-btn inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-amber-300 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition cursor-pointer border-2 border-white/80">
+                                <span>🏆</span> Peringkat Kelas
+                            </button>
                         </div>
-                        <h1 class="text-xl sm:text-3xl lg:text-4xl font-bold leading-snug drop-shadow-sm">
+                        <h1 class="text-xl sm:text-3xl lg:text-4xl font-bold leading-snug drop-shadow-sm break-words">
                             Ayo Jelajahi Materi Seru & Kumpulkan Bintang Prestasimu!
                         </h1>
                         <p class="text-sky-50 text-xs sm:text-base font-semibold leading-relaxed">
@@ -179,19 +198,19 @@
                         </p>
                     </div>
 
-                    <!-- 3 Kartu Pencapaian Anak (Grid 3 Kolom Rapi di HP) -->
-                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5 shrink-0">
-                        <div class="bg-amber-300 text-amber-950 rounded-3xl px-2.5 sm:px-5 py-3 sm:py-4 text-center shadow-md border-2 border-white">
+                    <!-- 3 Kartu Pencapaian Anak -->
+                    <div class="grid grid-cols-3 gap-2 sm:gap-3.5 shrink-0">
+                        <div class="bg-amber-300 text-amber-950 rounded-3xl px-2 sm:px-5 py-3 sm:py-4 text-center shadow-md border-2 border-white">
                             <span class="text-2xl sm:text-3xl block mb-0.5">⭐</span>
                             <span id="stat-student-stars" class="block text-xl sm:text-3xl font-heading font-bold leading-none">5</span>
                             <span class="text-[11px] sm:text-xs font-extrabold block mt-1">Bintangku</span>
                         </div>
-                        <div class="bg-white/25 backdrop-blur-md border-2 border-white/50 rounded-3xl px-2.5 sm:px-5 py-3 sm:py-4 text-center">
+                        <div class="bg-white/25 backdrop-blur-md border-2 border-white/50 rounded-3xl px-2 sm:px-5 py-3 sm:py-4 text-center">
                             <span class="text-2xl sm:text-3xl block mb-0.5">📚</span>
                             <span id="stat-student-materials" class="block text-xl sm:text-3xl font-heading font-bold leading-none">0</span>
                             <span class="text-[11px] sm:text-xs font-extrabold text-white block mt-1">Materi</span>
                         </div>
-                        <div class="bg-white/25 backdrop-blur-md border-2 border-white/50 rounded-3xl px-2.5 sm:px-5 py-3 sm:py-4 text-center">
+                        <div class="bg-white/25 backdrop-blur-md border-2 border-white/50 rounded-3xl px-2 sm:px-5 py-3 sm:py-4 text-center">
                             <span class="text-2xl sm:text-3xl block mb-0.5">🎯</span>
                             <span id="stat-student-tasks" class="block text-xl sm:text-3xl font-heading font-bold leading-none">0</span>
                             <span class="text-[11px] sm:text-xs font-extrabold text-white block mt-1">Misi Tugas</span>
@@ -200,43 +219,41 @@
                 </div>
             </div>
 
-            <!-- Kartu Paspor Belajar Siswa (Ramah HP & Mudah Diisi) -->
+            <!-- Kartu Paspor Belajar Siswa -->
             <div id="sec-passport" class="kid-card bg-white p-4 sm:p-5 border-emerald-300">
-                <div class="flex items-center justify-between mb-3">
-                    <div class="flex items-center gap-2">
-                        <span class="w-9 h-9 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">🪪</span>
-                        <div>
-                            <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Kartu Pelajar & Ruang Kelasmu</h2>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-9 h-9 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shrink-0">🪪</span>
+                        <div class="min-w-0">
+                            <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">Kartu Pelajar & Ruang Kelasmu</h2>
                             <p class="text-[11px] sm:text-xs font-semibold text-slate-500">Isi namamu agar bintang, kehadiran & nilai tercatat otomatis</p>
                         </div>
                     </div>
-                    <span id="active-class-pill" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold">
+                    <span id="active-class-pill" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold shrink-0">
                         🏫 Kelas 4A
                     </span>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
-                    <!-- Input Kode Kelas -->
                     <div class="md:col-span-5 bg-indigo-50/70 p-3 rounded-2xl border border-indigo-100">
                         <label for="student-class-code-input" class="block text-xs font-extrabold text-indigo-950 mb-1.5">
                             🔑 Kode Kelas dari Guru
                         </label>
                         <div class="flex gap-2">
-                            <input id="student-class-code-input" type="text" autocapitalize="none" autocorrect="off" placeholder="Contoh: guru-demo-4a" class="w-full rounded-xl border-2 border-indigo-200 bg-white px-3.5 py-2.5 text-sm font-mono font-bold text-indigo-900 focus:border-indigo-500 focus:outline-none">
-                            <button type="button" onclick="applyStudentClassCode()" class="kid-btn px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold whitespace-nowrap">
+                            <input id="student-class-code-input" type="text" autocapitalize="none" autocorrect="off" placeholder="Contoh: guru-demo-4a" class="w-full min-w-0 rounded-xl border-2 border-indigo-200 bg-white px-3.5 py-2.5 text-sm font-mono font-bold text-indigo-900 focus:border-indigo-500 focus:outline-none">
+                            <button type="button" onclick="applyStudentClassCode()" class="kid-btn px-3.5 sm:px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold whitespace-nowrap shrink-0">
                                 Gabung 🚪
                             </button>
                         </div>
                     </div>
 
-                    <!-- Input Nama Panggilan Siswa -->
                     <div class="md:col-span-7 bg-emerald-50/70 p-3 rounded-2xl border border-emerald-100">
                         <label for="student-profile-name" class="block text-xs font-extrabold text-emerald-950 mb-1.5">
                             ✏️ Nama Lengkap / Panggilanmu
                         </label>
                         <div class="flex flex-col sm:flex-row gap-2">
-                            <input id="student-profile-name" type="text" placeholder="Ketik namamu, misal: Siti Aisyah" class="flex-1 rounded-xl border-2 border-emerald-200 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:border-emerald-500 focus:outline-none">
-                            <button type="button" onclick="saveStudentQuickProfile()" class="kid-btn px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs sm:text-sm font-extrabold whitespace-nowrap flex items-center justify-center gap-1.5">
+                            <input id="student-profile-name" type="text" placeholder="Ketik namamu, misal: Siti Aisyah" class="flex-1 min-w-0 rounded-xl border-2 border-emerald-200 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:border-emerald-500 focus:outline-none">
+                            <button type="button" onclick="saveStudentQuickProfile()" class="kid-btn px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs sm:text-sm font-extrabold whitespace-nowrap flex items-center justify-center gap-1.5 shrink-0">
                                 <span>Absen Hadir</span> <span>✅</span>
                             </button>
                         </div>
@@ -247,23 +264,23 @@
             <!-- Misi Tugas Terbaru dari Guru -->
             <div id="student-home-latest-tasks" class="rounded-[2rem] bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-100 border-4 border-amber-300 p-4 sm:p-6 shadow-md">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
                         <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-400 text-white flex items-center justify-center text-2xl shadow-sm border-2 border-white shrink-0">
                             📢
                         </span>
-                        <div>
+                        <div class="min-w-0">
                             <h2 class="text-lg sm:text-xl font-bold text-amber-950 leading-tight">Papan Misi Tugas Guru</h2>
                             <p class="text-xs sm:text-sm font-semibold text-amber-800">Kerjakan misimu dan langsung lihat nilaimu!</p>
                         </div>
                     </div>
-                    <span id="latest-tasks-badge" class="px-3.5 py-1.5 rounded-full bg-amber-400 text-amber-950 text-xs font-extrabold shadow-sm border border-amber-500/30">0 Misi Aktif</span>
+                    <span id="latest-tasks-badge" class="px-3.5 py-1.5 rounded-full bg-amber-400 text-amber-950 text-xs font-extrabold shadow-sm border border-amber-500/30 shrink-0">0 Misi Aktif</span>
                 </div>
                 <div id="student-home-tasks-strip" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
 
-            <!-- Filter Mata Pelajaran (Chip Besar Mudah Digeser di Mobile) -->
+            <!-- Filter Mata Pelajaran -->
             <div class="bg-white/95 rounded-[2rem] p-4 sm:p-5 border-2 border-sky-200 shadow-sm">
-                <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
                         <span class="text-xl">🎨</span> Pilih Pelajaran
                     </h2>
@@ -275,34 +292,76 @@
             <!-- Grid Konten Siswa: Materi & Tugas -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-7">
                 <!-- Kolom Materi Pembelajaran -->
-                <div id="sec-materials" class="lg:col-span-7 space-y-4 scroll-mt-20">
+                <div id="sec-materials" class="lg:col-span-7 space-y-4 scroll-mt-20 min-w-0">
                     <div class="flex items-center justify-between bg-sky-100 px-4 py-3.5 rounded-2xl border-2 border-sky-300 shadow-xs">
                         <h3 class="text-base sm:text-lg font-bold text-sky-950 flex items-center gap-2">
                             <span class="text-2xl">📖</span> Pojok Baca & Materi Seru
                         </h3>
-                        <span class="text-[11px] font-extrabold text-sky-800 bg-white/80 px-2.5 py-1 rounded-full">+1 ⭐ / baca</span>
+                        <span class="text-[11px] font-extrabold text-sky-800 bg-white/80 px-2.5 py-1 rounded-full shrink-0">+1 ⭐ / baca</span>
                     </div>
                     <div id="student-materials-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
                 </div>
 
                 <!-- Kolom Daftar Tugas & Deadline -->
-                <div id="sec-tasks" class="lg:col-span-5 space-y-4 scroll-mt-20">
+                <div id="sec-tasks" class="lg:col-span-5 space-y-4 scroll-mt-20 min-w-0">
                     <div class="flex items-center justify-between bg-rose-100 px-4 py-3.5 rounded-2xl border-2 border-rose-300 shadow-xs">
                         <h3 class="text-base sm:text-lg font-bold text-rose-950 flex items-center gap-2">
                             <span class="text-2xl">✏️</span> Kotak Tugas & Nilai
                         </h3>
-                        <span class="text-[11px] font-extrabold text-rose-800 bg-white/80 px-2.5 py-1 rounded-full">+3 ⭐ / tugas</span>
+                        <span class="text-[11px] font-extrabold text-rose-800 bg-white/80 px-2.5 py-1 rounded-full shrink-0">+3 ⭐ / tugas</span>
                     </div>
                     <div id="student-tasks-list" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <!-- ==================== PAPAN PERINGKAT & APRESIASI SISWA (HALAMAN SISWA) ==================== -->
+            <div id="sec-leaderboard" class="scroll-mt-20 rounded-[2rem] bg-gradient-to-br from-indigo-50 via-purple-50 to-amber-50 border-4 border-indigo-200 p-4 sm:p-6 shadow-md space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-2xl shadow-sm border-2 border-white shrink-0">
+                            🏆
+                        </span>
+                        <div class="min-w-0">
+                            <h2 class="text-lg sm:text-xl font-bold text-indigo-950 leading-tight">Papan Bintang & Peringkat Kelas</h2>
+                            <p class="text-xs sm:text-sm font-semibold text-indigo-800">Apresiasi otomatis untuk siswa terbaik, tercepat, dan paling rajin!</p>
+                        </div>
+                    </div>
+                    <span id="student-leaderboard-count-badge" class="px-3.5 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-extrabold shadow-sm shrink-0">
+                        0 Siswa Aktif
+                    </span>
+                </div>
+
+                <!-- 3 Kartu Podium Juara 1 (Terbaik, Tercepat, Terrajin) -->
+                <div id="student-leaderboard-podium" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+                <!-- Klasemen Lengkap Siswa di Kelas -->
+                <div class="bg-white rounded-3xl border-2 border-indigo-200 p-4 sm:p-5 space-y-3 shadow-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span>📊</span> Klasemen Lengkap Bintang & Nilai Kelas
+                        </h3>
+                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                            <button type="button" id="lb-filter-best" onclick="setLeaderboardSortMode('best')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white transition whitespace-nowrap">
+                                🌟 Terbaik
+                            </button>
+                            <button type="button" id="lb-filter-fastest" onclick="setLeaderboardSortMode('fastest')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-amber-100 transition whitespace-nowrap">
+                                ⚡ Tercepat
+                            </button>
+                            <button type="button" id="lb-filter-diligent" onclick="setLeaderboardSortMode('diligent')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-emerald-100 transition whitespace-nowrap">
+                                📚 Terrajin
+                            </button>
+                        </div>
+                    </div>
+                    <div id="student-leaderboard-table-wrap" class="overflow-x-auto rounded-2xl border border-indigo-100"></div>
                 </div>
             </div>
         </section>
 
         <!-- ==================== HALAMAN ADMIN GURU ==================== -->
-        <section id="view-teacher" class="hidden space-y-6">
+        <section id="view-teacher" class="hidden space-y-6 min-w-0">
             <!-- Header Admin Guru -->
             <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                <div>
+                <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
                         <span id="teacher-profile-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">
                             Kelas 4 SD • Kelas 4A
@@ -316,10 +375,10 @@
                             <i class="fa-solid fa-hard-drive"></i> Mode Sesi Lokal
                         </span>
                     </div>
-                    <h1 id="teacher-dashboard-title" class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">Dashboard Admin Guru & Asisten AI</h1>
+                    <h1 id="teacher-dashboard-title" class="text-xl sm:text-2xl font-bold text-slate-900 mt-2 break-words">Dashboard Admin Guru & Asisten AI</h1>
                     <p id="teacher-dashboard-subtitle" class="text-xs sm:text-sm text-slate-600">Kelola materi, buat soal dengan koreksi otomatis, serta pantau rekap nilai siswa.</p>
                 </div>
-                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
                     <button onclick="copyClassInviteLink()" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-link"></i> Link Kelas
                     </button>
@@ -345,6 +404,9 @@
                 </button>
                 <button id="tab-btn-manage" onclick="switchTeacherTab('manage')" class="whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 text-slate-600 hover:bg-slate-100">
                     <i class="fa-solid fa-table-list"></i> Rekap Nilai & Koreksi Otomatis
+                </button>
+                <button id="tab-btn-ranking" onclick="switchTeacherTab('ranking')" class="whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-trophy text-amber-500"></i> Peringkat & Apresiasi Siswa
                 </button>
             </div>
 
@@ -422,12 +484,12 @@
                                 <span class="text-[11px] font-semibold text-slate-500">Format: JPG, PNG, WebP, atau PDF (Maks. 5MB)</span>
                             </div>
                             <input id="mat-file-input" type="file" accept="image/*,application/pdf" onchange="handleMaterialFileUpload(event)" class="hidden">
-                            <div id="mat-file-preview-box" class="hidden flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200">
+                            <div id="mat-file-preview-box" class="hidden items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200">
                                 <div class="flex items-center gap-2 min-w-0">
-                                    <i id="mat-file-icon" class="fa-solid fa-file text-indigo-600"></i>
+                                    <i id="mat-file-icon" class="fa-solid fa-file text-indigo-600 shrink-0"></i>
                                     <span id="mat-file-name" class="text-xs font-bold text-slate-700 truncate">nama-file.pdf</span>
                                 </div>
-                                <button type="button" onclick="removeMaterialAttachment()" class="text-xs font-extrabold text-rose-600 hover:text-rose-800 px-2 py-0.5">Hapus</button>
+                                <button type="button" onclick="removeMaterialAttachment()" class="text-xs font-extrabold text-rose-600 hover:text-rose-800 px-2 py-0.5 shrink-0">Hapus</button>
                             </div>
                         </div>
                     </div>
@@ -532,7 +594,6 @@
 
             <!-- TAB 3: REKAP NILAI & AKTIVITAS SISWA -->
             <div id="teacher-tab-manage" class="hidden space-y-6">
-                <!-- Rekap Nilai Siswa -->
                 <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
@@ -582,7 +643,7 @@
                         </div>
                     </div>
 
-                    <!-- Panel Analisis Per Butir Soal (Matriks Siswa x Nomor Soal & Persentase Ketuntasan) -->
+                    <!-- Panel Analisis Per Butir Soal -->
                     <div id="teacher-item-analysis-panel" class="rounded-2xl border-2 border-indigo-200 bg-indigo-50/40 p-4 space-y-3"></div>
 
                     <!-- Daftar Kartu Jawaban & Input Nilai Manual/Otomatis -->
@@ -604,34 +665,67 @@
                     <div id="teacher-materials-manage-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
                 </div>
             </div>
+
+            <!-- TAB 4: PERINGKAT & APRESIASI SISWA (DASHBOARD GURU) -->
+            <div id="teacher-tab-ranking" class="hidden space-y-6">
+                <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-trophy text-amber-500"></i> Papan Peringkat & Apresiasi Siswa Kelas
+                            </h2>
+                            <p class="text-xs font-bold text-slate-500">Dihitung otomatis berdasarkan nilai rata-rata, kecepatan waktu kirim tugas, dan keaktifan belajar.</p>
+                        </div>
+                        <button onclick="exportLeaderboardCSV()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-file-excel"></i> Unduh Peringkat Siswa (Excel)
+                        </button>
+                    </div>
+
+                    <!-- 3 Kartu Podium Juara 1 di Ruang Guru -->
+                    <div id="teacher-leaderboard-podium" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+                    <!-- Tabel Klasemen Lengkap di Ruang Guru -->
+                    <div class="rounded-2xl border-2 border-slate-200 overflow-hidden">
+                        <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-slate-800">Daftar Lengkap Peringkat Siswa Kelas</span>
+                            <span id="teacher-ranking-summary" class="text-xs font-bold text-indigo-700">0 Siswa</span>
+                        </div>
+                        <div id="teacher-leaderboard-table-wrap" class="overflow-x-auto"></div>
+                    </div>
+                </div>
+            </div>
         </section>
     </main>
 
     <!-- Bilah Navigasi Bawah Ramah Jempol Khusus Perangkat Mobile (Mode Siswa) -->
     <nav id="mobile-student-bottom-nav" aria-label="Navigasi Cepat Siswa" class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t-4 border-amber-300 shadow-[0_-6px_20px_rgba(15,23,42,0.08)] pb-[env(safe-area-inset-bottom,0px)]">
-        <div class="grid grid-cols-4 gap-1 px-2 py-1.5">
+        <div class="grid grid-cols-5 gap-0.5 px-1.5 py-1.5">
             <button type="button" onclick="scrollToStudentSection('sec-hero')" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-indigo-700 active:bg-indigo-50 transition">
-                <span class="text-lg leading-none">🏠</span>
-                <span class="text-[11px] font-extrabold mt-1">Beranda</span>
+                <span class="text-base leading-none">🏠</span>
+                <span class="text-[10px] font-extrabold mt-1">Beranda</span>
             </button>
             <button type="button" onclick="scrollToStudentSection('sec-materials')" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-sky-700 active:bg-sky-50 transition">
-                <span class="text-lg leading-none">📖</span>
-                <span class="text-[11px] font-extrabold mt-1">Materi</span>
+                <span class="text-base leading-none">📖</span>
+                <span class="text-[10px] font-extrabold mt-1">Materi</span>
             </button>
             <button type="button" onclick="scrollToStudentSection('sec-tasks')" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-rose-700 active:bg-rose-50 transition">
-                <span class="text-lg leading-none">✏️</span>
-                <span class="text-[11px] font-extrabold mt-1">Tugas</span>
+                <span class="text-base leading-none">✏️</span>
+                <span class="text-[10px] font-extrabold mt-1">Tugas</span>
+            </button>
+            <button type="button" onclick="scrollToStudentSection('sec-leaderboard')" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-amber-700 active:bg-amber-50 transition">
+                <span class="text-base leading-none">🏆</span>
+                <span class="text-[10px] font-extrabold mt-1">Peringkat</span>
             </button>
             <button type="button" onclick="openInteractiveQuizModal()" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-emerald-700 active:bg-emerald-50 transition">
-                <span class="text-lg leading-none">🎮</span>
-                <span class="text-[11px] font-extrabold mt-1">Kuis</span>
+                <span class="text-base leading-none">🎮</span>
+                <span class="text-[10px] font-extrabold mt-1">Kuis</span>
             </button>
         </div>
     </nav>
 
     <!-- ==================== MODALS ==================== -->
 
-    <!-- Modal Baca Materi Lengkap (Bottom-Sheet Ramah Mobile) -->
+    <!-- Modal Baca Materi Lengkap -->
     <div id="modal-material" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white rounded-t-[2rem] sm:rounded-[2rem] border-t-4 sm:border-4 border-sky-300 max-w-2xl w-full max-h-[92dvh] sm:max-h-[85dvh] flex flex-col shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
             <div class="sm:hidden w-12 h-1.5 bg-sky-200 rounded-full mx-auto mt-2.5 mb-1 shrink-0"></div>
@@ -919,7 +1013,7 @@
             }
         ];
 
-        // Helper Export Excel (.xlsx) & CSV Pemisah Titik Koma (;) agar Otomatis Terpisah Per Kolom di Excel Indonesia
+        // Helper Export Excel (.xlsx) & CSV Pemisah Titik Koma (;)
         function downloadSpreadsheetPerColumn(headers, rowArrays, baseFileName, sheetName = 'Laporan') {
             if (typeof window.XLSX !== 'undefined') {
                 const aoa = [headers, ...rowArrays];
@@ -938,7 +1032,6 @@
                 return;
             }
 
-            // Fallback CSV dengan instruksi "sep=;" dan pemisah titik koma (;) agar Excel memisahkannya per kolom
             const formatCell = (val) => `"${String(val ?? '').replace(/\r?\n/g, ' | ').replace(/"/g, '""')}"`;
             const csvLines = [
                 'sep=;',
@@ -955,7 +1048,7 @@
             URL.revokeObjectURL(url);
         }
 
-        // Export Excel/CSV Rekap Nilai Khusus Akun Guru Aktif (Terpisah Rapi Per Kolom)
+        // Export Excel/CSV Rekap Nilai
         window.exportGradesCSV = function() {
             if (!appState.currentTeacher) return;
             const mySubs = getFilteredAndSortedSubmissions(appState.currentTeacher.id);
@@ -981,7 +1074,7 @@
             showToast('File Rekap Nilai (Terpisah Per Kolom) berhasil diunduh!', '📥');
         };
 
-        // Export Excel/CSV Laporan Analisis Per Butir Soal (Terpisah Rapi Per Kolom)
+        // Export Excel/CSV Laporan Analisis Per Butir Soal
         window.exportItemAnalysisCSV = function() {
             if (!appState.currentTeacher) return;
             const tid = appState.currentTeacher.id;
@@ -1052,6 +1145,48 @@
             showToast('File Analisis Per Butir Soal (Terpisah Per Kolom) berhasil diunduh!', '📊');
         };
 
+        // Export Excel/CSV Peringkat Siswa (Terbaik, Tercepat, Terrajin)
+        window.exportLeaderboardCSV = function() {
+            if (!appState.currentTeacher) return;
+            const stats = computeClassroomLeaderboard(appState.currentTeacher.id);
+            if (stats.allStudents.length === 0) {
+                showToast('Belum ada data siswa di kelas Anda untuk diunduh.', '⚠️');
+                return;
+            }
+            const headers = [
+                'Peringkat',
+                'Nama Siswa',
+                'Kelas',
+                'Rata-Rata Nilai',
+                'Kecepatan Kirim Rata-Rata',
+                'Tugas Selesai',
+                'Aktivitas Belajar',
+                'Total Bintang',
+                'Gelar Penghargaan'
+            ];
+            const rows = stats.byBest.map((st, idx) => {
+                const badges = [];
+                if (stats.championBest && stats.championBest.key === st.key) badges.push('Juara 1 Siswa Terbaik');
+                if (stats.championFastest && stats.championFastest.key === st.key) badges.push('Juara 1 Siswa Tercepat');
+                if (stats.championDiligent && stats.championDiligent.key === st.key) badges.push('Juara 1 Siswa Paling Rajin');
+                return [
+                    idx + 1,
+                    st.name,
+                    st.room,
+                    st.gradedCount > 0 ? st.avgScore.toFixed(1) : 'Belum ada nilai',
+                    st.speedLabel,
+                    st.tasksCompleted,
+                    st.activityCount,
+                    st.stars,
+                    badges.length > 0 ? badges.join(' & ') : 'Bintang Kelas'
+                ];
+            });
+
+            const fileName = `Peringkat_Siswa_${appState.currentTeacher.room.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}`;
+            downloadSpreadsheetPerColumn(headers, rows, fileName, 'Peringkat Siswa');
+            showToast('File Peringkat Siswa (Terpisah Per Kolom) berhasil diunduh!', '🏆');
+        };
+
         const defaultDeadline = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().slice(0, 16);
         const LOCAL_STORAGE_KEY = 'educlass_sd_local_v1';
 
@@ -1085,6 +1220,7 @@
             activeStudentTeacherId: 'guru-demo-4a',
             studentProfileName: '',
             selectedSubject: 'all',
+            leaderboardSortMode: 'best',
             studentStars: 5,
             currentQuizIdx: 0,
             isFocusExamActive: false,
@@ -1152,7 +1288,7 @@
                     description: 'Petunjuk: Pilihlah jawaban A, B, C, atau D yang paling tepat!\n\n1. Rumah adat tradisional masyarakat Komering yang berbentuk rumah panggung dari kayu pilihan disebut...\nA. Rumah Ulu\nB. Rumah Limas\nC. Rumah Gadang\nD. Rumah Honai\n\n2. Alat transportasi air tradisional masyarakat Komering yang beratap anyaman bambu adalah...\nA. Kapal Pinisi\nB. Perahu Kajang\nC. Perahu Jukung Bali\nD. Sampan Bambu',
                     answerKey: '1. A\n2. B',
                     deadline: defaultDeadline,
-                    createdAt: Date.now()
+                    createdAt: Date.now() - 3600000
                 },
                 {
                     id: 'task-2',
@@ -1162,11 +1298,131 @@
                     description: 'Petunjuk: Kerjakan soal berikut dengan teliti!\n\n1. Urutan langkah-langkah logis untuk menyelesaikan suatu masalah disebut...\nA. Algoritma\nB. Monitor\nC. Keyboard\nD. Speaker\n\n2. Sebutkan 3 contoh urutan langkah saat kamu menggosok gigi di pagi hari!',
                     answerKey: '1. A\n2. Ambil sikat dan pasta gigi, sikat gigi secara merata, lalu berkumur dengan air bersih',
                     deadline: defaultDeadline,
-                    createdAt: Date.now() - 10000
+                    createdAt: Date.now() - 5400000
                 }
             ],
-            submissions: cachedData?.submissions || [],
-            activities: cachedData?.activities || []
+            submissions: cachedData?.submissions?.length ? cachedData.submissions : [
+                {
+                    id: 'sub-demo-1',
+                    teacherId: 'guru-demo-4a',
+                    taskId: 'task-1',
+                    taskTitle: 'Kuis Budaya Komering: Rumah Ulu & Perahu Kajang',
+                    subject: 'Budaya Komering',
+                    studentName: 'Aisyah Putri Rahmadani',
+                    studentClass: 'Kelas 4A',
+                    answer: '1. A (Rumah Ulu)\n2. B (Perahu Kajang)',
+                    structuredAnswers: [
+                        { number: '1', type: 'mcq', choice: 'A', choiceText: 'Rumah Ulu' },
+                        { number: '2', type: 'mcq', choice: 'B', choiceText: 'Perahu Kajang' }
+                    ],
+                    score: '100',
+                    autoGradeMethod: 'Koreksi Otomatis Kunci Jawaban',
+                    autoGradeSummary: 'Benar 2 dari 2 soal',
+                    autoGradeFeedback: 'Hebat sekali! Pemahamanmu sudah sangat baik.',
+                    autoGradeBreakdown: [],
+                    submittedTimestamp: Date.now() - 3100000,
+                    responseDurationMs: 500000,
+                    submittedAt: 'Hari ini, 07:35'
+                },
+                {
+                    id: 'sub-demo-2',
+                    teacherId: 'guru-demo-4a',
+                    taskId: 'task-1',
+                    taskTitle: 'Kuis Budaya Komering: Rumah Ulu & Perahu Kajang',
+                    subject: 'Budaya Komering',
+                    studentName: 'Muhammad Rafa Alfarizi',
+                    studentClass: 'Kelas 4A',
+                    answer: '1. A (Rumah Ulu)\n2. B (Perahu Kajang)',
+                    structuredAnswers: [
+                        { number: '1', type: 'mcq', choice: 'A', choiceText: 'Rumah Ulu' },
+                        { number: '2', type: 'mcq', choice: 'B', choiceText: 'Perahu Kajang' }
+                    ],
+                    score: '100',
+                    autoGradeMethod: 'Koreksi Otomatis Kunci Jawaban',
+                    autoGradeSummary: 'Benar 2 dari 2 soal',
+                    autoGradeFeedback: 'Luar biasa cepat dan tepat!',
+                    autoGradeBreakdown: [],
+                    submittedTimestamp: Date.now() - 3420000,
+                    responseDurationMs: 180000,
+                    submittedAt: 'Hari ini, 07:28'
+                },
+                {
+                    id: 'sub-demo-3',
+                    teacherId: 'guru-demo-4a',
+                    taskId: 'task-2',
+                    taskTitle: 'Latihan Algoritma & Logika Dasar',
+                    subject: 'Koding & Kecerdasan Artifisial',
+                    studentName: 'Aisyah Putri Rahmadani',
+                    studentClass: 'Kelas 4A',
+                    answer: '1. A (Algoritma)\n2. Ambil sikat dan pasta gigi, sikat gigi merata, lalu berkumur air bersih',
+                    structuredAnswers: [
+                        { number: '1', type: 'mcq', choice: 'A', choiceText: 'Algoritma' },
+                        { number: '2', type: 'text', textAnswer: 'Ambil sikat dan pasta gigi, sikat gigi merata, lalu berkumur air bersih' }
+                    ],
+                    score: '100',
+                    autoGradeMethod: 'Koreksi Otomatis Kunci Jawaban',
+                    autoGradeSummary: 'Benar 2 dari 2 soal',
+                    autoGradeFeedback: 'Sangat rajin dan teliti menyelesaikan semua tugas!',
+                    autoGradeBreakdown: [],
+                    submittedTimestamp: Date.now() - 4200000,
+                    responseDurationMs: 1200000,
+                    submittedAt: 'Hari ini, 07:45'
+                },
+                {
+                    id: 'sub-demo-4',
+                    teacherId: 'guru-demo-4a',
+                    taskId: 'task-1',
+                    taskTitle: 'Kuis Budaya Komering: Rumah Ulu & Perahu Kajang',
+                    subject: 'Budaya Komering',
+                    studentName: 'Nabila Zahra',
+                    studentClass: 'Kelas 4A',
+                    answer: '1. A (Rumah Ulu)\n2. A (Kapal Pinisi)',
+                    structuredAnswers: [
+                        { number: '1', type: 'mcq', choice: 'A', choiceText: 'Rumah Ulu' },
+                        { number: '2', type: 'mcq', choice: 'A', choiceText: 'Kapal Pinisi' }
+                    ],
+                    score: '50',
+                    autoGradeMethod: 'Koreksi Otomatis Kunci Jawaban',
+                    autoGradeSummary: 'Benar 1 dari 2 soal',
+                    autoGradeFeedback: 'Tetap semangat belajar ya Nabila!',
+                    autoGradeBreakdown: [],
+                    submittedTimestamp: Date.now() - 2500000,
+                    responseDurationMs: 1100000,
+                    submittedAt: 'Hari ini, 07:52'
+                }
+            ],
+            activities: cachedData?.activities?.length ? cachedData.activities : [
+                {
+                    id: 'act-demo-1',
+                    teacherId: 'guru-demo-4a',
+                    studentName: 'Aisyah Putri Rahmadani',
+                    studentClass: 'Kelas 4A',
+                    actionType: 'Membaca Materi',
+                    detail: 'Membaca materi "Mengenal Rumah Ulu & Perahu Kajang Komering"',
+                    timestamp: Date.now() - 5000000,
+                    timeLabel: 'Hari ini, 07:20'
+                },
+                {
+                    id: 'act-demo-2',
+                    teacherId: 'guru-demo-4a',
+                    studentName: 'Aisyah Putri Rahmadani',
+                    studentClass: 'Kelas 4A',
+                    actionType: 'Kuis Interaktif',
+                    detail: 'Menjawab BENAR kuis IPAS (+2 Bintang)',
+                    timestamp: Date.now() - 4600000,
+                    timeLabel: 'Hari ini, 07:25'
+                },
+                {
+                    id: 'act-demo-3',
+                    teacherId: 'guru-demo-4a',
+                    studentName: 'Muhammad Rafa Alfarizi',
+                    studentClass: 'Kelas 4A',
+                    actionType: 'Kehadiran',
+                    detail: 'Hadir & siap belajar di kelas',
+                    timestamp: Date.now() - 3500000,
+                    timeLabel: 'Hari ini, 07:26'
+                }
+            ]
         };
 
         function escapeHTML(str) {
@@ -1295,7 +1551,7 @@
             }
         });
 
-        // Parser Teks Soal Menjadi Kuis Interaktif (Pilihan Ganda & Uraian)
+        // Parser Teks Soal Menjadi Kuis Interaktif
         function parseTaskDescriptionToQuestions(descText) {
             const lines = String(descText || '').split('\n').map(l => l.trim()).filter(Boolean);
             const instructionLines = [];
@@ -1627,7 +1883,9 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
                 timeLabel: new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
             };
             appState.activities.unshift(newAct);
+            saveLocalCache();
             if (appState.role === 'teacher') renderTeacherLists();
+            else renderStudentLeaderboard();
 
             if (appState.db && appState.user) {
                 try {
@@ -1866,6 +2124,7 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
             appState.currentTeacher.pin = newPin;
             const idx = appState.teachers.findIndex(t => t.id === appState.currentTeacher.id);
             if (idx !== -1) appState.teachers[idx].pin = newPin;
+            saveLocalCache();
 
             if (appState.db && appState.user) {
                 try {
@@ -1877,7 +2136,7 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
         };
 
         window.switchTeacherTab = function(tab) {
-            ['ai', 'tasks', 'manage'].forEach(t => {
+            ['ai', 'tasks', 'manage', 'ranking'].forEach(t => {
                 document.getElementById(`teacher-tab-${t}`).classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`tab-btn-${t}`);
                 btn.className = t === tab
@@ -1899,6 +2158,326 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
             document.getElementById('teacher-dashboard-subtitle').textContent = `Seluruh materi, tugas/soal, koreksi otomatis, dan aktivitas di bawah ini khusus milik ${t.room} (${t.grade}).`;
             document.getElementById('ai-locked-grade-display').value = `${t.grade} (${t.room})`;
             renderTeacherLists();
+        }
+
+        // ==================== MESIN PERINGKAT SISWA (TERBAIK, TERCEPAT, TERRAJIN) ====================
+        function formatDurationFriendly(ms) {
+            if (ms === null || ms === undefined || isNaN(ms) || ms < 0) return '-';
+            const totalMinutes = Math.max(1, Math.round(ms / 60000));
+            if (totalMinutes < 60) return `${totalMinutes} menit`;
+            const hours = Math.floor(totalMinutes / 60);
+            const mins = totalMinutes % 60;
+            if (hours < 24) return mins > 0 ? `${hours} jam ${mins} mnt` : `${hours} jam`;
+            const days = Math.floor(hours / 24);
+            return `${days} hari ${hours % 24} jam`;
+        }
+
+        function computeClassroomLeaderboard(teacherId) {
+            const classSubs = appState.submissions.filter(s => s.teacherId === teacherId);
+            const classActs = appState.activities.filter(a => a.teacherId === teacherId);
+            const classTasks = appState.tasks.filter(t => t.teacherId === teacherId);
+            const taskCreatedMap = new Map(classTasks.map(t => [t.id, Number(t.createdAt) || 0]));
+
+            const studentMap = new Map();
+
+            const ensureStudent = (rawName, roomName) => {
+                const cleanName = String(rawName || '').trim();
+                if (!cleanName || cleanName.toLowerCase() === 'siswa tamu') return null;
+                const key = cleanName.toLowerCase();
+                if (!studentMap.has(key)) {
+                    studentMap.set(key, {
+                        key,
+                        name: cleanName,
+                        room: roomName || 'SD',
+                        scores: [],
+                        durationsMs: [],
+                        uniqueTaskIds: new Set(),
+                        totalSubmissions: 0,
+                        activityCount: 0,
+                        latestTimestamp: 0
+                    });
+                }
+                return studentMap.get(key);
+            };
+
+            classSubs.forEach(sub => {
+                const entry = ensureStudent(sub.studentName, sub.studentClass);
+                if (!entry) return;
+
+                entry.totalSubmissions += 1;
+                if (sub.taskId) entry.uniqueTaskIds.add(sub.taskId);
+
+                const numScore = Number(sub.score);
+                if (sub.score !== '' && !isNaN(numScore)) {
+                    entry.scores.push(numScore);
+                }
+
+                const subTs = Number(sub.submittedTimestamp) || 0;
+                if (subTs > entry.latestTimestamp) entry.latestTimestamp = subTs;
+
+                if (typeof sub.responseDurationMs === 'number' && sub.responseDurationMs > 0) {
+                    entry.durationsMs.push(sub.responseDurationMs);
+                } else if (subTs > 0 && taskCreatedMap.has(sub.taskId)) {
+                    const taskCreated = taskCreatedMap.get(sub.taskId);
+                    if (taskCreated > 0 && subTs >= taskCreated) {
+                        entry.durationsMs.push(subTs - taskCreated);
+                    }
+                }
+            });
+
+            classActs.forEach(act => {
+                const entry = ensureStudent(act.studentName, act.studentClass);
+                if (!entry) return;
+                entry.activityCount += 1;
+                const actTs = Number(act.timestamp) || 0;
+                if (actTs > entry.latestTimestamp) entry.latestTimestamp = actTs;
+            });
+
+            const allStudents = Array.from(studentMap.values()).map(st => {
+                const gradedCount = st.scores.length;
+                const avgScore = gradedCount > 0
+                    ? st.scores.reduce((acc, v) => acc + v, 0) / gradedCount
+                    : 0;
+                const avgDurationMs = st.durationsMs.length > 0
+                    ? st.durationsMs.reduce((acc, v) => acc + v, 0) / st.durationsMs.length
+                    : null;
+                const tasksCompleted = Math.max(st.uniqueTaskIds.size, st.totalSubmissions);
+                const diligencePoints = (tasksCompleted * 10) + (st.activityCount * 2);
+                const stars = (tasksCompleted * 3) + st.activityCount + Math.round(avgScore / 20);
+
+                return {
+                    ...st,
+                    gradedCount,
+                    avgScore,
+                    avgDurationMs,
+                    speedLabel: avgDurationMs !== null ? formatDurationFriendly(avgDurationMs) : 'Belum ada data',
+                    tasksCompleted,
+                    diligencePoints,
+                    stars
+                };
+            });
+
+            const byBest = [...allStudents].sort((a, b) => {
+                if (b.avgScore !== a.avgScore) return b.avgScore - a.avgScore;
+                if (b.tasksCompleted !== a.tasksCompleted) return b.tasksCompleted - a.tasksCompleted;
+                return b.stars - a.stars;
+            });
+
+            const studentsWithSpeed = allStudents.filter(s => s.avgDurationMs !== null && s.tasksCompleted > 0);
+            const byFastest = [...studentsWithSpeed].sort((a, b) => {
+                if (a.avgDurationMs !== b.avgDurationMs) return a.avgDurationMs - b.avgDurationMs;
+                return b.avgScore - a.avgScore;
+            });
+
+            const byDiligent = [...allStudents].sort((a, b) => {
+                if (b.tasksCompleted !== a.tasksCompleted) return b.tasksCompleted - a.tasksCompleted;
+                if (b.diligencePoints !== a.diligencePoints) return b.diligencePoints - a.diligencePoints;
+                return b.avgScore - a.avgScore;
+            });
+
+            return {
+                allStudents,
+                byBest,
+                byFastest,
+                byDiligent,
+                championBest: byBest.find(s => s.gradedCount > 0) || byBest[0] || null,
+                championFastest: byFastest[0] || null,
+                championDiligent: byDiligent[0] || null
+            };
+        }
+
+        function buildPodiumCardsHTML(stats) {
+            const cards = [
+                {
+                    title: 'Siswa Terbaik',
+                    subtitle: 'Nilai Rata-Rata Tertinggi',
+                    icon: '👑',
+                    gradient: 'from-amber-400 via-yellow-400 to-orange-400',
+                    border: 'border-amber-300',
+                    badgeBg: 'bg-amber-950/15 text-amber-950',
+                    winner: stats.championBest,
+                    metricLabel: stats.championBest
+                        ? `Rata-rata Nilai: ${stats.championBest.avgScore.toFixed(1)} • ${stats.championBest.stars} ⭐`
+                        : 'Menunggu nilai tugas pertama'
+                },
+                {
+                    title: 'Siswa Tercepat',
+                    subtitle: 'Paling Cepat Mengirim Tugas',
+                    icon: '⚡',
+                    gradient: 'from-sky-400 via-blue-500 to-indigo-500',
+                    border: 'border-sky-300',
+                    badgeBg: 'bg-white/20 text-white',
+                    winner: stats.championFastest,
+                    metricLabel: stats.championFastest
+                        ? `Kecepatan Rata-rata: ${stats.championFastest.speedLabel}`
+                        : 'Menunggu pengumpulan tugas'
+                },
+                {
+                    title: 'Siswa Paling Rajin',
+                    subtitle: 'Tugas & Aktivitas Terbanyak',
+                    icon: '🌟',
+                    gradient: 'from-emerald-400 via-teal-500 to-cyan-500',
+                    border: 'border-emerald-300',
+                    badgeBg: 'bg-white/20 text-white',
+                    winner: stats.championDiligent,
+                    metricLabel: stats.championDiligent
+                        ? `${stats.championDiligent.tasksCompleted} Tugas Selesai • ${stats.championDiligent.activityCount} Aktivitas`
+                        : 'Menunggu aktivitas belajar'
+                }
+            ];
+
+            return cards.map(c => {
+                const isAmber = c.title === 'Siswa Terbaik';
+                const textColor = isAmber ? 'text-amber-950' : 'text-white';
+                const subTextColor = isAmber ? 'text-amber-900/80' : 'text-white/90';
+
+                return `
+                    <div class="kid-card relative overflow-hidden rounded-3xl bg-gradient-to-br ${c.gradient} p-5 ${c.border} ${textColor} shadow-md flex flex-col justify-between min-w-0">
+                        <div class="absolute -right-4 -bottom-4 text-7xl opacity-20 select-none pointer-events-none">${c.icon}</div>
+                        <div class="relative z-10 space-y-2 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-3 py-1 rounded-full ${c.badgeBg} text-[11px] font-extrabold uppercase tracking-wider truncate">
+                                    Juara 1 • ${c.title}
+                                </span>
+                                <span class="text-2xl animate-float inline-block shrink-0">${c.icon}</span>
+                            </div>
+                            <p class="text-xs font-bold ${subTextColor}">${c.subtitle}</p>
+                            <h3 class="text-lg sm:text-xl font-bold leading-snug pt-1 break-words">
+                                ${c.winner ? escapeHTML(c.winner.name) : 'Belum Ada Juara'}
+                            </h3>
+                        </div>
+                        <div class="relative z-10 mt-4 pt-3 border-t ${isAmber ? 'border-amber-950/15' : 'border-white/25'}">
+                            <span class="text-xs sm:text-sm font-extrabold">${c.metricLabel}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function buildLeaderboardTableHTML(stats, sortMode = 'best') {
+            let list = stats.byBest;
+            if (sortMode === 'fastest') {
+                list = stats.byFastest.length > 0 ? stats.byFastest : stats.byBest;
+            } else if (sortMode === 'diligent') {
+                list = stats.byDiligent;
+            }
+
+            if (list.length === 0) {
+                return `
+                    <div class="p-6 text-center text-xs sm:text-sm font-bold text-slate-500">
+                        Belum ada data peringkat siswa di kelas ini. Ayo kerjakan tugas pertamamu untuk masuk papan peringkat!
+                    </div>
+                `;
+            }
+
+            return `
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-indigo-50 text-indigo-950 border-b-2 border-indigo-100">
+                            <th class="py-3 px-3 font-extrabold w-12 text-center">No</th>
+                            <th class="py-3 px-3 font-extrabold min-w-[150px]">Nama Siswa</th>
+                            <th class="py-3 px-3 font-extrabold text-center whitespace-nowrap">Nilai Rata2</th>
+                            <th class="py-3 px-3 font-extrabold text-center whitespace-nowrap">Kecepatan</th>
+                            <th class="py-3 px-3 font-extrabold text-center whitespace-nowrap">Tugas</th>
+                            <th class="py-3 px-3 font-extrabold text-center whitespace-nowrap">Bintang</th>
+                            <th class="py-3 px-3 font-extrabold min-w-[140px]">Apresiasi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        ${list.map((st, idx) => {
+                            const rank = idx + 1;
+                            const rankBadge = rank === 1
+                                ? '<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-400 text-amber-950 font-extrabold shadow-2xs">🥇</span>'
+                                : rank === 2
+                                    ? '<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-200 text-slate-800 font-extrabold">🥈</span>'
+                                    : rank === 3
+                                        ? '<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-200 text-orange-900 font-extrabold">🥉</span>'
+                                        : `<span class="font-extrabold text-slate-500">#${rank}</span>`;
+
+                            const awards = [];
+                            if (stats.championBest && stats.championBest.key === st.key) {
+                                awards.push('<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold whitespace-nowrap">👑 Terbaik</span>');
+                            }
+                            if (stats.championFastest && stats.championFastest.key === st.key) {
+                                awards.push('<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-extrabold whitespace-nowrap">⚡ Tercepat</span>');
+                            }
+                            if (stats.championDiligent && stats.championDiligent.key === st.key) {
+                                awards.push('<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold whitespace-nowrap">🌟 Terrajin</span>');
+                            }
+                            if (awards.length === 0) {
+                                awards.push('<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold whitespace-nowrap">Bintang Kelas</span>');
+                            }
+
+                            const isCurrentStudent = appState.studentProfileName &&
+                                st.key === appState.studentProfileName.trim().toLowerCase();
+
+                            return `
+                                <tr class="${isCurrentStudent ? 'bg-amber-50/80' : 'hover:bg-slate-50'} transition">
+                                    <td class="py-3 px-3 text-center">${rankBadge}</td>
+                                    <td class="py-3 px-3 font-extrabold text-slate-900">
+                                        ${escapeHTML(st.name)}
+                                        ${isCurrentStudent ? '<span class="ml-1.5 px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold">Kamu</span>' : ''}
+                                    </td>
+                                    <td class="py-3 px-3 text-center font-heading font-bold text-indigo-700">
+                                        ${st.gradedCount > 0 ? st.avgScore.toFixed(1) : '-'}
+                                    </td>
+                                    <td class="py-3 px-3 text-center font-bold text-sky-700 whitespace-nowrap">${escapeHTML(st.speedLabel)}</td>
+                                    <td class="py-3 px-3 text-center font-extrabold text-slate-800 whitespace-nowrap">${st.tasksCompleted} tugas</td>
+                                    <td class="py-3 px-3 text-center font-extrabold text-amber-600 whitespace-nowrap">${st.stars} ⭐</td>
+                                    <td class="py-3 px-3">
+                                        <div class="flex flex-wrap gap-1">${awards.join('')}</div>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        window.setLeaderboardSortMode = function(mode) {
+            appState.leaderboardSortMode = mode;
+            ['best', 'fastest', 'diligent'].forEach(m => {
+                const btn = document.getElementById(`lb-filter-${m}`);
+                if (!btn) return;
+                btn.className = m === mode
+                    ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white transition whitespace-nowrap'
+                    : 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-indigo-50 transition whitespace-nowrap';
+            });
+            renderStudentLeaderboard();
+        };
+
+        function renderStudentLeaderboard() {
+            const stats = computeClassroomLeaderboard(appState.activeStudentTeacherId);
+            const countBadge = document.getElementById('student-leaderboard-count-badge');
+            if (countBadge) {
+                countBadge.textContent = `${stats.allStudents.length} Siswa Aktif`;
+            }
+            const podiumEl = document.getElementById('student-leaderboard-podium');
+            if (podiumEl) {
+                podiumEl.innerHTML = buildPodiumCardsHTML(stats);
+            }
+            const tableWrap = document.getElementById('student-leaderboard-table-wrap');
+            if (tableWrap) {
+                tableWrap.innerHTML = buildLeaderboardTableHTML(stats, appState.leaderboardSortMode);
+            }
+        }
+
+        function renderTeacherLeaderboard() {
+            if (!appState.currentTeacher) return;
+            const stats = computeClassroomLeaderboard(appState.currentTeacher.id);
+            const summaryEl = document.getElementById('teacher-ranking-summary');
+            if (summaryEl) {
+                summaryEl.textContent = `${stats.allStudents.length} Siswa Terdata (${appState.currentTeacher.room})`;
+            }
+            const podiumEl = document.getElementById('teacher-leaderboard-podium');
+            if (podiumEl) {
+                podiumEl.innerHTML = buildPodiumCardsHTML(stats);
+            }
+            const tableWrap = document.getElementById('teacher-leaderboard-table-wrap');
+            if (tableWrap) {
+                tableWrap.innerHTML = buildLeaderboardTableHTML(stats, 'best');
+            }
         }
 
         // Render Halaman Siswa
@@ -1985,9 +2564,9 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
                             ? `<span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold tracking-wide">DIPERBARUI ✨</span>`
                             : `<span class="px-2.5 py-0.5 rounded-full bg-pink-500 text-white text-[10px] font-extrabold tracking-wide">NILAI OTOMATIS ⚡</span>`;
                     return `
-                        <div class="kid-card bg-white p-4 sm:p-5 border-amber-300 flex flex-col justify-between">
+                        <div class="kid-card bg-white p-4 sm:p-5 border-amber-300 flex flex-col justify-between min-w-0">
                             <div>
-                                <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${subMeta.color}">
                                         <span>${subMeta.emoji}</span> ${escapeHTML(task.subject)}
                                     </span>
@@ -2027,7 +2606,7 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
                         ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">${mat.attachment.type.includes('pdf') ? '📄 PDF' : '🖼️ Gambar'}</span>`
                         : '';
                     return `
-                        <article class="kid-card bg-white p-5 border-sky-200 flex flex-col justify-between">
+                        <article class="kid-card bg-white p-5 border-sky-200 flex flex-col justify-between min-w-0">
                             <div>
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${subMeta.color}">
@@ -2037,7 +2616,7 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
                                         ${attachBadge}
                                     </div>
                                 </div>
-                                <h4 class="font-bold text-slate-900 text-lg leading-snug mb-2">${escapeHTML(mat.title)}</h4>
+                                <h4 class="font-bold text-slate-900 text-lg leading-snug mb-2 break-words">${escapeHTML(mat.title)}</h4>
                                 <p class="text-xs sm:text-sm font-semibold text-slate-600 line-clamp-3 leading-relaxed">${escapeHTML(mat.content)}</p>
                             </div>
                             <div class="mt-4 pt-3 border-t-2 border-slate-100 flex items-center justify-between gap-2">
@@ -2066,7 +2645,7 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
                     const dl = getDeadlineStatus(task.deadline);
                     const prevSub = getLatestStudentSubmissionForTask(task.id);
                     return `
-                        <div class="kid-card bg-white p-5 border-rose-200">
+                        <div class="kid-card bg-white p-5 border-rose-200 min-w-0">
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${subMeta.color}">
                                     <span>${subMeta.emoji}</span> ${escapeHTML(task.subject)}
@@ -2078,7 +2657,7 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
                                     </span>
                                 </div>
                             </div>
-                            <h4 class="font-bold text-slate-900 text-lg">${escapeHTML(task.title)}</h4>
+                            <h4 class="font-bold text-slate-900 text-lg break-words">${escapeHTML(task.title)}</h4>
                             <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-1.5 leading-relaxed whitespace-pre-line">${escapeHTML(task.description)}</p>
                             <div class="mt-4 pt-3 border-t-2 border-slate-100 flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-slate-500">Batas: <strong class="text-slate-800">${formatDateTimeID(task.deadline)}</strong></span>
@@ -2091,6 +2670,9 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
                     `;
                 }).join('');
             }
+
+            // Render Papan Peringkat & Apresiasi Siswa di Beranda Siswa
+            renderStudentLeaderboard();
         }
 
         // Modal Materi & Tugas Siswa
@@ -2284,9 +2866,14 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
 
             const task = appState.tasks.find(t => t.id === taskId);
             const autoGrade = await evaluateSubmissionAutomatically(task, structuredAnswers, compiledAnswer);
+            const nowTs = Date.now();
+            const taskCreatedTs = Number(task?.createdAt) || 0;
+            const responseDurationMs = (taskCreatedTs > 0 && nowTs >= taskCreatedTs)
+                ? Math.max(60000, nowTs - taskCreatedTs)
+                : 300000;
 
             const newSub = {
-                id: 'sub-' + Date.now(),
+                id: 'sub-' + nowTs,
                 teacherId: appState.activeStudentTeacherId,
                 taskId,
                 taskTitle: task ? task.title : 'Tugas Siswa',
@@ -2300,6 +2887,8 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
                 autoGradeSummary: autoGrade.summary,
                 autoGradeFeedback: autoGrade.feedback,
                 autoGradeBreakdown: autoGrade.breakdown,
+                submittedTimestamp: nowTs,
+                responseDurationMs,
                 submittedAt: new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
             };
 
@@ -2401,9 +2990,11 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
                 };
                 document.getElementById('mat-file-name').textContent = file.name;
                 document.getElementById('mat-file-icon').className = isPdf
-                    ? 'fa-solid fa-file-pdf text-rose-600'
-                    : 'fa-solid fa-image text-emerald-600';
-                document.getElementById('mat-file-preview-box').classList.remove('hidden');
+                    ? 'fa-solid fa-file-pdf text-rose-600 shrink-0'
+                    : 'fa-solid fa-image text-emerald-600 shrink-0';
+                const previewBox = document.getElementById('mat-file-preview-box');
+                previewBox.classList.remove('hidden');
+                previewBox.classList.add('flex');
                 showToast(`File "${file.name}" siap dilampirkan!`, '📎');
             };
             reader.readAsDataURL(file);
@@ -2412,7 +3003,9 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
         window.removeMaterialAttachment = function() {
             appState.pendingAttachment = null;
             document.getElementById('mat-file-input').value = '';
-            document.getElementById('mat-file-preview-box').classList.add('hidden');
+            const previewBox = document.getElementById('mat-file-preview-box');
+            previewBox.classList.add('hidden');
+            previewBox.classList.remove('flex');
         };
 
         window.clearMaterialEditor = function() {
@@ -2980,6 +3573,7 @@ KUNCI_JAWABAN:
                 } catch (e) {}
             }
             updateGradeSummary();
+            renderTeacherLeaderboard();
             showToast(`Nilai untuk ${sub.studentName} tersimpan!`, '✅');
         };
 
@@ -3294,7 +3888,7 @@ KUNCI_JAWABAN:
                     `).join('')}
                 </div>
 
-                <!-- Tabel Matriks Laporan Nilai & Jawaban Per Butir Soal (Diurutkan Per Nama) -->
+                <!-- Tabel Matriks Laporan Nilai & Jawaban Per Butir Soal -->
                 ${taskSubs.length === 0 ? `
                     <div class="bg-white rounded-xl p-4 text-center text-xs font-bold text-slate-500 border border-dashed border-indigo-200">
                         Belum ada siswa yang mengumpulkan tugas "${escapeHTML(targetTask.title)}".
@@ -3384,12 +3978,12 @@ KUNCI_JAWABAN:
                 : myTasks.map(t => `
                     <div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/70 space-y-2">
                         <div class="flex items-start justify-between gap-2">
-                            <div>
+                            <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <span class="text-xs font-extrabold text-indigo-700">${escapeHTML(t.subject)}</span>
                                     ${t.answerKey ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold"><i class="fa-solid fa-key"></i> Kunci Aktif</span>' : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">AI Auto-Nilai</span>'}
                                 </div>
-                                <h4 class="font-bold text-slate-900 text-sm mt-0.5">${escapeHTML(t.title)}</h4>
+                                <h4 class="font-bold text-slate-900 text-sm mt-0.5 break-words">${escapeHTML(t.title)}</h4>
                                 <p class="text-xs text-slate-600 mt-1 whitespace-pre-line">${escapeHTML(t.description)}</p>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
@@ -3416,7 +4010,7 @@ KUNCI_JAWABAN:
                 ? `<div class="p-6 text-center rounded-2xl border-2 border-dashed border-slate-200 text-sm text-slate-500">Belum ada tugas yang dikumpulkan siswa sesuai filter di ${escapeHTML(appState.currentTeacher.room)}.</div>`
                 : mySubs.map((sub, idx) => `
                     <div class="p-4 rounded-2xl border-2 border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="space-y-1 flex-1">
+                        <div class="space-y-1 flex-1 min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-extrabold">#${idx + 1}</span>
                                 <span class="font-bold text-slate-900 text-sm">${escapeHTML(sub.studentName)}</span>
@@ -3463,13 +4057,16 @@ KUNCI_JAWABAN:
                 ? '<p class="text-sm text-slate-500 col-span-full">Belum ada materi yang dibagikan di kelas Anda.</p>'
                 : myMaterials.map(m => `
                     <div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/70 flex items-start justify-between gap-2">
-                        <div>
+                        <div class="min-w-0">
                             <span class="text-xs font-extrabold text-indigo-700">${escapeHTML(m.subject)} • ${escapeHTML(m.grade)}</span>
-                            <h4 class="font-bold text-slate-900 text-sm mt-0.5">${escapeHTML(m.title)}</h4>
+                            <h4 class="font-bold text-slate-900 text-sm mt-0.5 break-words">${escapeHTML(m.title)}</h4>
                         </div>
-                        <button onclick="deleteItem('material', '${m.id}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold">Hapus</button>
+                        <button onclick="deleteItem('material', '${m.id}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold shrink-0">Hapus</button>
                     </div>
                 `).join('');
+
+            // Render Papan Peringkat & Apresiasi Siswa di Ruang Guru
+            renderTeacherLeaderboard();
         }
 
         // Pengaturan Groq AI & Cloud Database
@@ -3555,58 +4152,71 @@ KUNCI_JAWABAN:
                     appState.teachers = mergedList;
                     saveLocalCache();
 
-                    if (appState.db && appState.user) {
-                        mergedList.forEach(t => {
-                            if (t.id !== 'guru-demo-4a' && !cloudTeachers.some(ct => ct.id === t.id)) {
-                                setDoc(doc(db, 'artifacts', appState.appId, 'public', 'data', 'teachers', t.id), t).catch(() => {});
-                            }
-                        });
+                    if (appState.db && appState.user && !cloudTeachers.some(t => t.id === 'guru-demo-4a')) {
+                        setDoc(doc(appState.db, 'artifacts', appState.appId, 'public', 'data', 'teachers', 'guru-demo-4a'), mergedList.find(t => t.id === 'guru-demo-4a')).catch(() => {});
                     }
 
                     syncClassroomSelectorUI();
-                    if (appState.role === 'student') renderStudentDashboard();
-                }, () => {});
+                    renderStudentDashboard();
+                }, (err) => {
+                    console.warn('Firestore teachers listener:', err?.message);
+                });
 
                 const unsubMaterials = onSnapshot(collection(db, 'artifacts', appState.appId, 'public', 'data', 'materials'), (snap) => {
                     if (!snap.empty) {
                         appState.materials = snap.docs.map(d => d.data());
-                        if (appState.role === 'student') renderStudentDashboard();
-                        else renderTeacherLists();
+                        saveLocalCache();
+                        renderStudentDashboard();
+                        if (appState.role === 'teacher') renderTeacherLists();
                     }
-                }, () => {});
+                }, (err) => {
+                    console.warn('Firestore materials listener:', err?.message);
+                });
 
                 const unsubTasks = onSnapshot(collection(db, 'artifacts', appState.appId, 'public', 'data', 'tasks'), (snap) => {
                     if (!snap.empty) {
                         appState.tasks = snap.docs.map(d => d.data());
-                        if (appState.role === 'student') renderStudentDashboard();
-                        else renderTeacherLists();
+                        saveLocalCache();
+                        renderStudentDashboard();
+                        if (appState.role === 'teacher') renderTeacherLists();
                     }
-                }, () => {});
+                }, (err) => {
+                    console.warn('Firestore tasks listener:', err?.message);
+                });
 
                 const unsubSubmissions = onSnapshot(collection(db, 'artifacts', appState.appId, 'public', 'data', 'submissions'), (snap) => {
-                    appState.submissions = snap.docs.map(d => d.data());
-                    if (appState.role === 'teacher') renderTeacherLists();
-                    else renderStudentDashboard();
-                }, () => {});
+                    if (!snap.empty) {
+                        appState.submissions = snap.docs.map(d => d.data());
+                        saveLocalCache();
+                        if (appState.role === 'teacher') renderTeacherLists();
+                        else renderStudentDashboard();
+                    }
+                }, (err) => {
+                    console.warn('Firestore submissions listener:', err?.message);
+                });
 
                 const unsubActivities = onSnapshot(collection(db, 'artifacts', appState.appId, 'public', 'data', 'activities'), (snap) => {
-                    appState.activities = snap.docs.map(d => d.data()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-                    if (appState.role === 'teacher') renderTeacherLists();
-                }, () => {});
+                    if (!snap.empty) {
+                        appState.activities = snap.docs.map(d => d.data()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                        saveLocalCache();
+                        if (appState.role === 'teacher') renderTeacherLists();
+                        else renderStudentLeaderboard();
+                    }
+                }, (err) => {
+                    console.warn('Firestore activities listener:', err?.message);
+                });
 
-                appState.unsubscribers = [unsubTeachers, unsubMaterials, unsubTasks, unsubSubmissions, unsubActivities];
-            } catch (e) {}
+                appState.unsubscribers.push(unsubTeachers, unsubMaterials, unsubTasks, unsubSubmissions, unsubActivities);
+            } catch (e) {
+                console.warn('Cloud sync tidak aktif, menjalankan mode sesi lokal:', e?.message);
+            }
         }
 
-        // Inisialisasi Awal
         window.addEventListener('DOMContentLoaded', () => {
-            const deadlineInput = document.getElementById('task-deadline');
-            if (deadlineInput) {
-                deadlineInput.value = defaultDeadline;
-            }
+            document.getElementById('task-deadline').value = defaultDeadline;
 
-            const params = new URLSearchParams(window.location.search);
-            const kelasParam = params.get('kelas');
+            const urlParams = new URLSearchParams(window.location.search);
+            const kelasParam = urlParams.get('kelas');
             if (kelasParam) {
                 appState.activeStudentTeacherId = kelasParam;
             }
@@ -3616,11 +4226,10 @@ KUNCI_JAWABAN:
 
             if (typeof __firebase_config !== 'undefined' && __firebase_config) {
                 try {
-                    initCloudSync(JSON.parse(__firebase_config));
-                } catch (e) {
-                    initCloudSync(DEFAULT_FIREBASE_CONFIG);
-                }
-            } else {
+                    const parsedCfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+                    initCloudSync(parsedCfg);
+                } catch (e) {}
+            } else if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey) {
                 initCloudSync(DEFAULT_FIREBASE_CONFIG);
             }
         });
