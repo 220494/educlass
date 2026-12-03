@@ -6,15 +6,20 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#fffbeb">
-    <title>EduClass - Portal Multi-Guru & Siswa SD</title>
+    <meta name="theme-color" content="#fef3c7">
+    <title>EduClass - Portal Belajar Ceria Anak SD</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Google Fonts: Fredoka & Nunito -->
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-cream: #fffdf5;
+            --dot-amber: #fde68a;
+            --dot-sky: #bae6fd;
+        }
         html {
             -webkit-text-size-adjust: 100%;
             -webkit-tap-highlight-color: transparent;
@@ -22,20 +27,21 @@
         }
         body {
             font-family: 'Nunito', sans-serif;
-            background-color: #fffbeb;
-            background-image: radial-gradient(#fde68a 1.25px, transparent 1.25px), radial-gradient(#bfdbfe 1.25px, #fffbeb 1.25px);
-            background-size: 36px 36px;
-            background-position: 0 0, 18px 18px;
+            background-color: var(--bg-cream);
+            background-image:
+                radial-gradient(var(--dot-amber) 1.5px, transparent 1.5px),
+                radial-gradient(var(--dot-sky) 1.5px, var(--bg-cream) 1.5px);
+            background-size: 38px 38px;
+            background-position: 0 0, 19px 19px;
             padding-top: env(safe-area-inset-top, 0px);
-            padding-bottom: env(safe-area-inset-bottom, 0px);
             padding-left: env(safe-area-inset-left, 0px);
             padding-right: env(safe-area-inset-right, 0px);
         }
         h1, h2, h3, h4, .font-heading {
             font-family: 'Fredoka', sans-serif;
-            letter-spacing: 0.01em;
+            letter-spacing: 0.015em;
         }
-        /* Cegah auto-zoom pada input/select/textarea di iOS Safari (wajib >= 16px di layar kecil) */
+        /* Cegah auto-zoom pada input di iOS Safari (wajib >= 16px di layar kecil) */
         @media screen and (max-width: 768px) {
             input, select, textarea {
                 font-size: 16px !important;
@@ -56,34 +62,47 @@
             -webkit-overflow-scrolling: touch;
             overscroll-behavior: contain;
         }
+        /* Kartu Buku Cerita / Mainan Edukatif Ramah Anak */
         .kid-card {
-            border-radius: 1.75rem;
-            border-width: 2px;
-            box-shadow: 0 6px 0 rgba(148, 163, 184, 0.18);
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+            border-radius: 1.85rem;
+            border-width: 2.5px;
+            box-shadow: 0 7px 0 rgba(148, 163, 184, 0.22);
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
         }
         @media (hover: hover) {
             .kid-card:hover {
                 transform: translateY(-4px);
-                box-shadow: 0 10px 0 rgba(99, 102, 241, 0.16);
+                box-shadow: 0 11px 0 rgba(79, 70, 229, 0.16);
             }
         }
+        .kid-card:active {
+            transform: scale(0.99);
+        }
+        /* Tombol Empuk 3D Ramah Jari Anak (Minimal 46px tinggi sentuh) */
         .kid-btn {
             border-radius: 1.25rem;
-            min-height: 42px;
-            box-shadow: 0 4px 0 rgba(15, 23, 42, 0.14);
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            min-height: 46px;
+            box-shadow: 0 4px 0 rgba(15, 23, 42, 0.18);
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.15s ease;
         }
-        .kid-btn:active {
+        .kid-btn:active:not(:disabled) {
             transform: translateY(3px);
-            box-shadow: 0 1px 0 rgba(15, 23, 42, 0.14);
+            box-shadow: 0 1px 0 rgba(15, 23, 42, 0.18);
         }
         @keyframes floatSlow {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
             50% { transform: translateY(-6px) rotate(3deg); }
         }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-6deg); }
+            75% { transform: rotate(6deg); }
+        }
         .animate-float {
-            animation: floatSlow 3.5s ease-in-out infinite;
+            animation: floatSlow 3.6s ease-in-out infinite;
+        }
+        .animate-wiggle {
+            animation: wiggle 2.8s ease-in-out infinite;
         }
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #fef3c7; }
@@ -93,159 +112,184 @@
 </head>
 <body class="text-slate-800 antialiased min-h-[100dvh] flex flex-col overflow-x-hidden">
 
-    <!-- Navbar Utama -->
+    <!-- Navbar Utama Ceria & Ringkas -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-4 border-amber-300 shadow-sm pt-[env(safe-area-inset-top,0px)]">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-            <div class="flex flex-wrap items-center justify-between py-2.5 sm:py-3 gap-2.5">
+        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between py-2.5 sm:py-3 gap-2">
                 <!-- Brand Logo -->
-                <div class="flex items-center gap-2.5 sm:gap-3">
-                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-400 to-pink-500 flex items-center justify-center text-white shadow-md shadow-amber-200 animate-float shrink-0">
-                        <span class="text-xl sm:text-2xl">🎒</span>
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-400 to-pink-500 flex items-center justify-center text-white shadow-md shadow-amber-200 animate-float shrink-0 border-2 border-white">
+                        <span class="text-2xl">🎒</span>
                     </div>
-                    <div>
-                        <span class="font-heading font-bold text-xl sm:text-2xl tracking-wide bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">EduClass</span>
-                        <span class="block text-[11px] sm:text-xs font-extrabold text-amber-700 -mt-1">✨ Belajar Seru & Ceria Anak SD</span>
+                    <div class="truncate">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-heading font-bold text-xl sm:text-2xl tracking-wide bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">EduClass</span>
+                            <span class="hidden xs:inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold border border-amber-300">SD</span>
+                        </div>
+                        <span class="block text-[11px] sm:text-xs font-extrabold text-amber-700 truncate -mt-0.5">✨ Taman Belajar Ceria & Pintar</span>
                     </div>
                 </div>
 
-                <!-- Switcher Halaman Siswa vs Admin Guru -->
-                <div class="flex items-center bg-amber-100/80 p-1 sm:p-1.5 rounded-2xl border-2 border-amber-300 shadow-inner w-full sm:w-auto justify-between sm:justify-start">
-                    <button id="btn-role-student" onclick="switchRole('student')" class="flex-1 sm:flex-initial justify-center px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 sm:gap-2 bg-white text-indigo-700 shadow-sm">
-                        <span class="text-base">🧒</span> Laman Siswa
+                <!-- Switcher Halaman Siswa vs Ruang Guru -->
+                <div class="flex items-center bg-amber-100/90 p-1 sm:p-1.5 rounded-2xl border-2 border-amber-300 shadow-inner shrink-0">
+                    <button id="btn-role-student" onclick="switchRole('student')" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm">
+                        <span class="text-base">🧒</span>
+                        <span>Siswa</span>
                     </button>
-                    <button id="btn-role-teacher" onclick="requestTeacherAccess()" class="flex-1 sm:flex-initial justify-center px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 sm:gap-2 text-amber-900 hover:text-indigo-700">
+                    <button id="btn-role-teacher" onclick="requestTeacherAccess()" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 text-amber-900 hover:text-indigo-700">
                         <i id="teacher-lock-icon" class="fa-solid fa-lock text-xs text-amber-600"></i>
-                        <span id="teacher-nav-label">Ruang Guru</span>
+                        <span id="teacher-nav-label">Guru</span>
                     </button>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Main Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-10">
+    <!-- Main Container (Diberi ruang bawah ekstra di mobile agar tidak tertutup bilah navigasi jempol) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28 sm:pb-12">
 
         <!-- ==================== HALAMAN SISWA ==================== -->
-        <section id="view-student" class="space-y-6 sm:space-y-8">
-            <!-- Hero Banner Siswa Ramah Anak -->
-            <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-r from-sky-400 via-indigo-500 to-purple-500 p-5 sm:p-8 text-white shadow-xl border-4 border-white">
-                <div class="absolute -right-6 -top-8 w-44 h-44 rounded-full bg-yellow-300/25 blur-xl pointer-events-none"></div>
-                <div class="absolute right-12 bottom-2 text-5xl sm:text-7xl opacity-30 select-none pointer-events-none animate-float">🚀</div>
-                <div class="absolute right-36 top-4 text-4xl opacity-30 select-none pointer-events-none">🌈</div>
+        <section id="view-student" class="space-y-5 sm:space-y-7">
 
-                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 sm:gap-6">
-                    <div class="max-w-2xl">
-                        <div class="flex flex-wrap items-center gap-2 mb-3">
-                            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-yellow-300 text-amber-950 text-xs font-extrabold shadow-sm">
-                                <span>🌟</span> Halo Anak Hebat! Ayo Belajar Hari Ini
+            <!-- Hero Banner Petualangan Belajar Anak -->
+            <div id="sec-hero" class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-sky-400 via-indigo-500 to-fuchsia-500 p-5 sm:p-8 text-white shadow-xl border-4 border-white">
+                <!-- Dekorasi Ceria -->
+                <div class="absolute -right-8 -top-8 w-44 h-44 rounded-full bg-yellow-300/30 blur-xl pointer-events-none"></div>
+                <div class="absolute -left-6 -bottom-10 w-36 h-36 rounded-full bg-emerald-300/25 blur-xl pointer-events-none"></div>
+                <div class="absolute right-4 top-3 sm:right-12 sm:bottom-3 text-4xl sm:text-7xl opacity-35 select-none pointer-events-none animate-float">🚀</div>
+                <div class="hidden sm:block absolute right-40 top-4 text-4xl opacity-30 select-none pointer-events-none">🌈</div>
+
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                    <div class="max-w-2xl space-y-2.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="student-greeting-pill" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-yellow-300 text-amber-950 text-xs font-extrabold shadow-sm">
+                                <span class="animate-wiggle inline-block">👋</span> Halo Anak Hebat!
                             </span>
-                            <button onclick="openInteractiveQuizModal()" class="kid-btn inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-emerald-950 text-xs font-extrabold transition cursor-pointer">
-                                <span>🎮</span> Main Kuis & Kumpul Bintang
+                            <button onclick="openInteractiveQuizModal()" class="kid-btn inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-emerald-950 text-xs font-extrabold transition cursor-pointer border-2 border-white/70">
+                                <span>🎮</span> Main Kuis Bintang (+2 ⭐)
                             </button>
                         </div>
-                        <h1 class="text-xl sm:text-4xl font-bold leading-snug drop-shadow-sm">
-                            Petualangan Belajar IPAS, Matematika, Koding AI & Budaya Komering!
+                        <h1 class="text-xl sm:text-3xl lg:text-4xl font-bold leading-snug drop-shadow-sm">
+                            Ayo Jelajahi Materi Seru & Kumpulkan Bintang Prestasimu!
                         </h1>
-                        <p class="text-sky-50 text-xs sm:text-base mt-2 font-semibold">
-                            Pilih pelajaran favoritmu di bawah, baca cerita serunya, lalu kumpulkan tugas tepat waktu untuk langsung melihat nilaimu!
+                        <p class="text-sky-50 text-xs sm:text-base font-semibold leading-relaxed">
+                            Pilih pelajaran favoritmu, baca cerita bergambar, dan selesaikan misi tugas untuk langsung melihat nilaimu!
                         </p>
                     </div>
 
-                    <!-- Kartu Bintang & Ringkasan Siswa -->
-                    <div class="grid grid-cols-3 sm:flex sm:flex-nowrap gap-2.5 sm:gap-3">
-                        <div class="bg-amber-300 text-amber-950 rounded-3xl px-3 sm:px-5 py-3.5 sm:min-w-[115px] text-center shadow-md border-2 border-white">
-                            <span class="text-xl sm:text-2xl block">⭐</span>
-                            <span id="stat-student-stars" class="block text-xl sm:text-2xl font-heading font-bold">0</span>
-                            <span class="text-[11px] sm:text-xs font-extrabold">Bintangku</span>
+                    <!-- 3 Kartu Pencapaian Anak (Grid 3 Kolom Rapi di HP) -->
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5 shrink-0">
+                        <div class="bg-amber-300 text-amber-950 rounded-3xl px-2.5 sm:px-5 py-3 sm:py-4 text-center shadow-md border-2 border-white">
+                            <span class="text-2xl sm:text-3xl block mb-0.5">⭐</span>
+                            <span id="stat-student-stars" class="block text-xl sm:text-3xl font-heading font-bold leading-none">5</span>
+                            <span class="text-[11px] sm:text-xs font-extrabold block mt-1">Bintangku</span>
                         </div>
-                        <div class="bg-white/25 backdrop-blur-md border-2 border-white/40 rounded-3xl px-3 sm:px-5 py-3.5 sm:min-w-[115px] text-center">
-                            <span class="text-xl sm:text-2xl block">📚</span>
-                            <span id="stat-student-materials" class="block text-xl sm:text-2xl font-heading font-bold">0</span>
-                            <span class="text-[11px] sm:text-xs font-bold text-white">Materi Seru</span>
+                        <div class="bg-white/25 backdrop-blur-md border-2 border-white/50 rounded-3xl px-2.5 sm:px-5 py-3 sm:py-4 text-center">
+                            <span class="text-2xl sm:text-3xl block mb-0.5">📚</span>
+                            <span id="stat-student-materials" class="block text-xl sm:text-3xl font-heading font-bold leading-none">0</span>
+                            <span class="text-[11px] sm:text-xs font-extrabold text-white block mt-1">Materi</span>
                         </div>
-                        <div class="bg-white/25 backdrop-blur-md border-2 border-white/40 rounded-3xl px-3 sm:px-5 py-3.5 sm:min-w-[115px] text-center">
-                            <span class="text-xl sm:text-2xl block">🎯</span>
-                            <span id="stat-student-tasks" class="block text-xl sm:text-2xl font-heading font-bold">0</span>
-                            <span class="text-[11px] sm:text-xs font-bold text-white">Tugas Aktif</span>
+                        <div class="bg-white/25 backdrop-blur-md border-2 border-white/50 rounded-3xl px-2.5 sm:px-5 py-3 sm:py-4 text-center">
+                            <span class="text-2xl sm:text-3xl block mb-0.5">🎯</span>
+                            <span id="stat-student-tasks" class="block text-xl sm:text-3xl font-heading font-bold leading-none">0</span>
+                            <span class="text-[11px] sm:text-xs font-extrabold text-white block mt-1">Misi Tugas</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Bar Identitas Siswa -->
-            <div class="bg-white rounded-[2rem] p-4 sm:p-5 border-2 border-emerald-200 shadow-sm">
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-center">
-                    <div class="md:col-span-5">
-                        <label for="student-class-code-input" class="block text-xs font-extrabold text-indigo-900 mb-1.5">
+            <!-- Kartu Paspor Belajar Siswa (Ramah HP & Mudah Diisi) -->
+            <div id="sec-passport" class="kid-card bg-white p-4 sm:p-5 border-emerald-300">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-9 h-9 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">🪪</span>
+                        <div>
+                            <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Kartu Pelajar & Ruang Kelasmu</h2>
+                            <p class="text-[11px] sm:text-xs font-semibold text-slate-500">Isi namamu agar bintang, kehadiran & nilai tercatat otomatis</p>
+                        </div>
+                    </div>
+                    <span id="active-class-pill" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold">
+                        🏫 Kelas 4A
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+                    <!-- Input Kode Kelas -->
+                    <div class="md:col-span-5 bg-indigo-50/70 p-3 rounded-2xl border border-indigo-100">
+                        <label for="student-class-code-input" class="block text-xs font-extrabold text-indigo-950 mb-1.5">
                             🔑 Kode Kelas dari Guru
                         </label>
-                        <div class="flex flex-row gap-2">
-                            <input id="student-class-code-input" type="text" autocapitalize="none" autocorrect="off" placeholder="Masukkan kode kelas..." class="w-full rounded-xl border-2 border-indigo-200 px-3.5 py-2.5 text-sm font-mono font-bold text-indigo-900 focus:border-indigo-500 focus:outline-none">
-                            <button type="button" onclick="applyStudentClassCode()" class="kid-btn px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold whitespace-nowrap">
-                                Gabung
+                        <div class="flex gap-2">
+                            <input id="student-class-code-input" type="text" autocapitalize="none" autocorrect="off" placeholder="Contoh: guru-demo-4a" class="w-full rounded-xl border-2 border-indigo-200 bg-white px-3.5 py-2.5 text-sm font-mono font-bold text-indigo-900 focus:border-indigo-500 focus:outline-none">
+                            <button type="button" onclick="applyStudentClassCode()" class="kid-btn px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold whitespace-nowrap">
+                                Gabung 🚪
                             </button>
                         </div>
                     </div>
-                    <div class="md:col-span-7">
-                        <label for="student-profile-name" class="block text-xs font-extrabold text-emerald-900 mb-1.5">
-                            🪪 Nama Panggilanmu (Agar Kehadiran, Nilai & Aktivitas Tercatat)
+
+                    <!-- Input Nama Panggilan Siswa -->
+                    <div class="md:col-span-7 bg-emerald-50/70 p-3 rounded-2xl border border-emerald-100">
+                        <label for="student-profile-name" class="block text-xs font-extrabold text-emerald-950 mb-1.5">
+                            ✏️ Nama Lengkap / Panggilanmu
                         </label>
                         <div class="flex flex-col sm:flex-row gap-2">
-                            <input id="student-profile-name" type="text" placeholder="Ketik namamu di sini, misal: Siti Aisyah" class="flex-1 rounded-xl border-2 border-emerald-200 px-3.5 py-2.5 text-sm font-bold focus:border-emerald-500 focus:outline-none">
-                            <button type="button" onclick="saveStudentQuickProfile()" class="kid-btn px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold whitespace-nowrap">
-                                Hadir ✅
+                            <input id="student-profile-name" type="text" placeholder="Ketik namamu, misal: Siti Aisyah" class="flex-1 rounded-xl border-2 border-emerald-200 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:border-emerald-500 focus:outline-none">
+                            <button type="button" onclick="saveStudentQuickProfile()" class="kid-btn px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs sm:text-sm font-extrabold whitespace-nowrap flex items-center justify-center gap-1.5">
+                                <span>Absen Hadir</span> <span>✅</span>
                             </button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Tugas Terbaru dari Guru (Otomatis Muncul di Beranda Siswa) -->
-            <div id="student-home-latest-tasks" class="rounded-[2rem] bg-gradient-to-r from-amber-100 via-orange-50 to-yellow-100 border-4 border-amber-300 p-5 sm:p-6 shadow-md">
+            <!-- Misi Tugas Terbaru dari Guru -->
+            <div id="student-home-latest-tasks" class="rounded-[2rem] bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-100 border-4 border-amber-300 p-4 sm:p-6 shadow-md">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <div class="flex items-center gap-3">
-                        <span class="w-11 h-11 rounded-2xl bg-amber-400 text-white flex items-center justify-center text-2xl shadow-sm">
+                        <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-400 text-white flex items-center justify-center text-2xl shadow-sm border-2 border-white shrink-0">
                             📢
                         </span>
                         <div>
-                            <h2 class="text-lg sm:text-xl font-bold text-amber-950">Misi Tugas dari Bapak/Ibu Guru</h2>
-                            <p class="text-xs sm:text-sm font-semibold text-amber-800">Kerjakan misimu dan dapatkan koreksi nilai otomatis!</p>
+                            <h2 class="text-lg sm:text-xl font-bold text-amber-950 leading-tight">Papan Misi Tugas Guru</h2>
+                            <p class="text-xs sm:text-sm font-semibold text-amber-800">Kerjakan misimu dan langsung lihat nilaimu!</p>
                         </div>
                     </div>
-                    <span id="latest-tasks-badge" class="px-3.5 py-1.5 rounded-full bg-amber-400 text-amber-950 text-xs font-extrabold shadow-sm">0 Misi Aktif</span>
+                    <span id="latest-tasks-badge" class="px-3.5 py-1.5 rounded-full bg-amber-400 text-amber-950 text-xs font-extrabold shadow-sm border border-amber-500/30">0 Misi Aktif</span>
                 </div>
                 <div id="student-home-tasks-strip" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
 
-            <!-- Filter Mata Pelajaran -->
-            <div class="bg-white/90 rounded-[2rem] p-4 sm:p-5 border-2 border-sky-200 shadow-sm">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <!-- Filter Mata Pelajaran (Chip Besar Mudah Digeser di Mobile) -->
+            <div class="bg-white/95 rounded-[2rem] p-4 sm:p-5 border-2 border-sky-200 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-3">
                     <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
-                        <span class="text-xl">🎨</span> Pilih Mata Pelajaran Favoritmu
+                        <span class="text-xl">🎨</span> Pilih Pelajaran
                     </h2>
-                    <span id="active-filter-label" class="text-xs font-extrabold text-indigo-700 bg-indigo-100 px-3.5 py-1.5 rounded-full">🌈 Semua Mapel</span>
+                    <span id="active-filter-label" class="text-xs font-extrabold text-indigo-700 bg-indigo-100 px-3.5 py-1.5 rounded-full border border-indigo-200">🌈 Semua Mapel</span>
                 </div>
-                <div id="student-subject-filters" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1 snap-x"></div>
+                <div id="student-subject-filters" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-1 snap-x"></div>
             </div>
 
             <!-- Grid Konten Siswa: Materi & Tugas -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-7">
                 <!-- Kolom Materi Pembelajaran -->
-                <div class="lg:col-span-7 space-y-4">
-                    <div class="flex items-center justify-between bg-sky-100/80 px-4 py-3 rounded-2xl border-2 border-sky-200">
-                        <h3 class="text-lg font-bold text-sky-950 flex items-center gap-2">
-                            <span class="text-xl">📖</span> Pojok Baca & Materi Belajar
+                <div id="sec-materials" class="lg:col-span-7 space-y-4 scroll-mt-20">
+                    <div class="flex items-center justify-between bg-sky-100 px-4 py-3.5 rounded-2xl border-2 border-sky-300 shadow-xs">
+                        <h3 class="text-base sm:text-lg font-bold text-sky-950 flex items-center gap-2">
+                            <span class="text-2xl">📖</span> Pojok Baca & Materi Seru
                         </h3>
+                        <span class="text-[11px] font-extrabold text-sky-800 bg-white/80 px-2.5 py-1 rounded-full">+1 ⭐ / baca</span>
                     </div>
                     <div id="student-materials-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
                 </div>
 
                 <!-- Kolom Daftar Tugas & Deadline -->
-                <div class="lg:col-span-5 space-y-4">
-                    <div class="flex items-center justify-between bg-rose-100/80 px-4 py-3 rounded-2xl border-2 border-rose-200">
-                        <h3 class="text-lg font-bold text-rose-950 flex items-center gap-2">
-                            <span class="text-xl">✏️</span> Kotak Tugas & Pengumpulan
+                <div id="sec-tasks" class="lg:col-span-5 space-y-4 scroll-mt-20">
+                    <div class="flex items-center justify-between bg-rose-100 px-4 py-3.5 rounded-2xl border-2 border-rose-300 shadow-xs">
+                        <h3 class="text-base sm:text-lg font-bold text-rose-950 flex items-center gap-2">
+                            <span class="text-2xl">✏️</span> Kotak Tugas & Nilai
                         </h3>
+                        <span class="text-[11px] font-extrabold text-rose-800 bg-white/80 px-2.5 py-1 rounded-full">+3 ⭐ / tugas</span>
                     </div>
                     <div id="student-tasks-list" class="space-y-4"></div>
                 </div>
@@ -255,7 +299,7 @@
         <!-- ==================== HALAMAN ADMIN GURU ==================== -->
         <section id="view-teacher" class="hidden space-y-6">
             <!-- Header Admin Guru -->
-            <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <span id="teacher-profile-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">
@@ -270,21 +314,21 @@
                             <i class="fa-solid fa-hard-drive"></i> Mode Sesi Lokal
                         </span>
                     </div>
-                    <h1 id="teacher-dashboard-title" class="text-2xl font-bold text-slate-900 mt-2">Dashboard Admin Guru & Asisten AI</h1>
-                    <p id="teacher-dashboard-subtitle" class="text-sm text-slate-600">Kelola materi, buat soal dengan koreksi otomatis, serta pantau rekap nilai siswa.</p>
+                    <h1 id="teacher-dashboard-title" class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">Dashboard Admin Guru & Asisten AI</h1>
+                    <p id="teacher-dashboard-subtitle" class="text-xs sm:text-sm text-slate-600">Kelola materi, buat soal dengan koreksi otomatis, serta pantau rekap nilai siswa.</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="copyClassInviteLink()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-link"></i> Salin Link Kelas Siswa
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+                    <button onclick="copyClassInviteLink()" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-link"></i> Link Kelas
                     </button>
-                    <button onclick="openSettingsModal()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-sliders"></i> Pengaturan Groq AI & Cloud
+                    <button onclick="openSettingsModal()" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-sliders"></i> Groq AI & Cloud
                     </button>
-                    <button onclick="openChangePinModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition flex items-center gap-1.5">
+                    <button onclick="openChangePinModal()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-key"></i> Ubah PIN
                     </button>
-                    <button onclick="logoutTeacherAccount()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-right-from-bracket"></i> Keluar Akun
+                    <button onclick="logoutTeacherAccount()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i> Keluar
                     </button>
                 </div>
             </div>
@@ -304,7 +348,7 @@
 
             <!-- TAB 1: GENERATOR MATERI AI & MANUAL -->
             <div id="teacher-tab-ai" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-4">
+                <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
                     <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
                         <i class="fa-solid fa-robot text-indigo-600"></i> Buat Materi (AI / Manual)
                     </h2>
@@ -321,7 +365,7 @@
                             <option value="Budaya Komering">⛵ Budaya Komering</option>
                         </select>
                     </div>
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-extrabold text-slate-700 mb-1">Kelas Akun Guru</label>
                             <input id="ai-locked-grade-display" type="text" readonly value="Kelas 4 SD (Kelas 4A)" class="w-full rounded-xl border-2 border-slate-200 bg-slate-100 px-3 py-2.5 text-sm font-bold text-slate-600">
@@ -350,7 +394,7 @@
                 </div>
 
                 <!-- Preview, Edit Manual & Upload Gambar/PDF -->
-                <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-4">
+                <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-4">
                     <div class="space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h2 class="text-lg font-bold text-slate-900">Tulis Manual / Edit Hasil Materi</h2>
@@ -365,7 +409,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-extrabold text-slate-700 mb-1">Isi Materi Pembelajaran (Tulis Manual / Edit Lengkap)</label>
-                            <textarea id="preview-mat-content" rows="9" placeholder="Tulis penjelasan materi secara manual di sini, atau gunakan tombol Generate AI di sebelah kiri..." class="w-full rounded-xl border-2 border-slate-200 p-3.5 text-sm leading-relaxed focus:border-indigo-500 focus:outline-none"></textarea>
+                            <textarea id="preview-mat-content" rows="8" placeholder="Tulis penjelasan materi secara manual di sini, atau gunakan tombol Generate AI di sebelah kiri..." class="w-full rounded-xl border-2 border-slate-200 p-3.5 text-sm leading-relaxed focus:border-indigo-500 focus:outline-none"></textarea>
                         </div>
                         <!-- Upload Lampiran Gambar atau PDF -->
                         <div class="p-3.5 rounded-2xl bg-slate-50 border-2 border-dashed border-indigo-200 space-y-2">
@@ -386,7 +430,7 @@
                         </div>
                     </div>
                     <div class="flex justify-end gap-2 pt-2">
-                        <button onclick="publishMaterial()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition flex items-center gap-2">
+                        <button onclick="publishMaterial()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition flex items-center justify-center gap-2">
                             <i class="fa-solid fa-paper-plane"></i> Bagikan ke Laman Siswa
                         </button>
                     </div>
@@ -395,7 +439,7 @@
 
             <!-- TAB 2: BUAT & EDIT TUGAS / SOAL + KUNCI JAWABAN OTOMATIS -->
             <div id="teacher-tab-tasks" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-4">
+                <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
                     <div class="flex items-center justify-between">
                         <h2 id="task-form-heading" class="text-lg font-bold text-slate-900 flex items-center gap-2">
                             <i class="fa-solid fa-calendar-plus text-amber-500"></i> Buat Tugas / Soal Baru
@@ -475,10 +519,10 @@
                 </div>
 
                 <!-- Daftar Tugas Aktif & Edit Soal / Deadline -->
-                <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-4">
-                    <div class="flex items-center justify-between">
+                <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <h2 class="text-lg font-bold text-slate-900">Daftar Tugas & Soal Kelas Anda</h2>
-                        <span class="text-xs font-bold text-slate-500">Klik "Edit Soal" untuk memperbarui soal atau kunci jawaban</span>
+                        <span class="text-xs font-bold text-slate-500">Klik "Edit Soal" untuk memperbarui</span>
                     </div>
                     <div id="teacher-tasks-manage-list" class="space-y-3 max-h-[620px] overflow-y-auto pr-1"></div>
                 </div>
@@ -487,18 +531,18 @@
             <!-- TAB 3: REKAP NILAI & AKTIVITAS SISWA -->
             <div id="teacher-tab-manage" class="hidden space-y-6">
                 <!-- Rekap Nilai Siswa -->
-                <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-4">
+                <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 class="text-lg font-bold text-slate-900">Rekap Jawaban & Nilai Otomatis Siswa</h2>
                             <p id="teacher-grade-summary" class="text-xs font-bold text-slate-500">Total pengumpulan: 0 siswa</p>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button id="btn-auto-grade-all" onclick="autoGradeAllSubmissions()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-2">
-                                <i class="fa-solid fa-wand-magic-sparkles"></i> Koreksi Otomatis Semua Jawaban
+                        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                            <button id="btn-auto-grade-all" onclick="autoGradeAllSubmissions()" class="flex-1 sm:flex-initial justify-center px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Koreksi Semua
                             </button>
-                            <button onclick="exportGradesCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-2">
-                                <i class="fa-solid fa-file-csv"></i> Unduh Rekap Nilai (CSV / Excel)
+                            <button onclick="exportGradesCSV()" class="flex-1 sm:flex-initial justify-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-file-csv"></i> Unduh CSV
                             </button>
                         </div>
                     </div>
@@ -506,7 +550,7 @@
                 </div>
 
                 <!-- Log Aktivitas Belajar Siswa -->
-                <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-4">
+                <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
                     <div class="flex items-center justify-between">
                         <h2 class="text-lg font-bold text-slate-900">Catatan Aktivitas Belajar Siswa (Real-Time)</h2>
                         <span id="teacher-activity-count" class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold">0 Aktivitas</span>
@@ -515,7 +559,7 @@
                 </div>
 
                 <!-- Daftar Materi Terbit -->
-                <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-4">
+                <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
                     <h2 class="text-lg font-bold text-slate-900">Materi yang Dibagikan ke Siswa</h2>
                     <div id="teacher-materials-manage-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
                 </div>
@@ -523,31 +567,54 @@
         </section>
     </main>
 
+    <!-- Bilah Navigasi Bawah Ramah Jempol Khusus Perangkat Mobile (Mode Siswa) -->
+    <nav id="mobile-student-bottom-nav" aria-label="Navigasi Cepat Siswa" class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t-4 border-amber-300 shadow-[0_-6px_20px_rgba(15,23,42,0.08)] pb-[env(safe-area-inset-bottom,0px)]">
+        <div class="grid grid-cols-4 gap-1 px-2 py-1.5">
+            <button type="button" onclick="scrollToStudentSection('sec-hero')" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-indigo-700 active:bg-indigo-50 transition">
+                <span class="text-lg leading-none">🏠</span>
+                <span class="text-[11px] font-extrabold mt-1">Beranda</span>
+            </button>
+            <button type="button" onclick="scrollToStudentSection('sec-materials')" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-sky-700 active:bg-sky-50 transition">
+                <span class="text-lg leading-none">📖</span>
+                <span class="text-[11px] font-extrabold mt-1">Materi</span>
+            </button>
+            <button type="button" onclick="scrollToStudentSection('sec-tasks')" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-rose-700 active:bg-rose-50 transition">
+                <span class="text-lg leading-none">✏️</span>
+                <span class="text-[11px] font-extrabold mt-1">Tugas</span>
+            </button>
+            <button type="button" onclick="openInteractiveQuizModal()" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-emerald-700 active:bg-emerald-50 transition">
+                <span class="text-lg leading-none">🎮</span>
+                <span class="text-[11px] font-extrabold mt-1">Kuis</span>
+            </button>
+        </div>
+    </nav>
+
     <!-- ==================== MODALS ==================== -->
 
-    <!-- Modal Baca Materi Lengkap -->
+    <!-- Modal Baca Materi Lengkap (Bottom-Sheet Ramah Mobile) -->
     <div id="modal-material" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white rounded-t-[2rem] sm:rounded-[2rem] border-t-4 sm:border-4 border-sky-300 max-w-2xl w-full max-h-[90dvh] sm:max-h-[85dvh] flex flex-col shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
+        <div class="bg-white rounded-t-[2rem] sm:rounded-[2rem] border-t-4 sm:border-4 border-sky-300 max-w-2xl w-full max-h-[92dvh] sm:max-h-[85dvh] flex flex-col shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
+            <div class="sm:hidden w-12 h-1.5 bg-sky-200 rounded-full mx-auto mt-2.5 mb-1 shrink-0"></div>
             <div class="p-4 sm:p-5 bg-gradient-to-r from-sky-400 to-indigo-500 text-white flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2">
-                    <span id="modal-mat-subject" class="px-3 py-1 rounded-full bg-white/25 text-xs font-extrabold">Mapel</span>
+                    <span id="modal-mat-subject" class="px-3.5 py-1 rounded-full bg-white/25 text-xs font-extrabold">Mapel</span>
                 </div>
                 <button onclick="closeModal('modal-material')" class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white font-bold text-base">✕</button>
             </div>
             <div class="p-5 sm:p-6 overflow-y-auto modal-scroll space-y-4">
-                <h3 id="modal-mat-title" class="text-xl sm:text-2xl font-bold text-slate-900">Judul Materi</h3>
-                <div id="modal-mat-body" class="text-slate-700 text-sm sm:text-base leading-relaxed whitespace-pre-line font-semibold"></div>
+                <h3 id="modal-mat-title" class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug">Judul Materi</h3>
+                <div id="modal-mat-body" class="text-slate-700 text-[15px] sm:text-base leading-relaxed whitespace-pre-line font-semibold"></div>
                 <div id="modal-mat-attachment" class="hidden pt-3 border-t-2 border-sky-100"></div>
             </div>
             <div class="p-4 bg-sky-50 border-t-2 border-sky-100 flex justify-end shrink-0">
-                <button onclick="closeModal('modal-material')" class="kid-btn w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-extrabold text-sm">Selesai Membaca 👍 (+1 ⭐)</button>
+                <button onclick="closeModal('modal-material')" class="kid-btn w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 text-white font-extrabold text-sm">Selesai Membaca 👍 (+1 ⭐)</button>
             </div>
         </div>
     </div>
 
     <!-- Modal Kumpul Tugas & Mode Fokus Ujian Siswa -->
     <div id="modal-submit-task" class="hidden fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 select-none">
-        <div class="bg-white rounded-t-[2rem] sm:rounded-[2rem] border-t-4 sm:border-4 border-amber-400 max-w-3xl w-full max-h-[95dvh] flex flex-col shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
+        <div class="bg-white rounded-t-[2rem] sm:rounded-[2rem] border-t-4 sm:border-4 border-amber-400 max-w-3xl w-full max-h-[96dvh] flex flex-col shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
             <div class="p-4 sm:p-5 bg-gradient-to-r from-amber-500 to-orange-500 text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2">
                     <span class="text-xl">🔒</span>
@@ -567,13 +634,13 @@
                         <span id="submit-task-mode-badge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold">🎮 Kuis Interaktif</span>
                     </div>
                     <h4 id="submit-task-title" class="font-bold text-slate-900 text-base sm:text-lg">Judul Tugas</h4>
-                    <p id="submit-task-instruction" class="text-xs font-semibold text-slate-700 mt-1 whitespace-pre-line">Petunjuk pengerjaan</p>
+                    <p id="submit-task-instruction" class="text-xs sm:text-sm font-semibold text-slate-700 mt-1 whitespace-pre-line">Petunjuk pengerjaan</p>
                 </div>
                 <input type="hidden" id="submit-task-id">
                 <input type="hidden" id="submit-student-class" value="">
                 <div>
                     <label class="block text-xs font-extrabold text-slate-700 mb-1">Nama Lengkapmu *</label>
-                    <input id="submit-student-name" type="text" placeholder="Contoh: Raka Pratama" class="w-full rounded-xl border-2 border-slate-200 px-3.5 py-2.5 text-sm font-bold focus:border-amber-500 focus:outline-none">
+                    <input id="submit-student-name" type="text" placeholder="Contoh: Raka Pratama" class="w-full rounded-xl border-2 border-slate-200 px-3.5 py-3 text-sm font-bold focus:border-amber-500 focus:outline-none">
                 </div>
                 <div id="interactive-task-questions-container" class="space-y-3.5"></div>
                 <div id="fallback-answer-box" class="hidden">
@@ -582,7 +649,7 @@
                 </div>
             </div>
             <div class="p-4 bg-amber-50 border-t-2 border-amber-200 shrink-0">
-                <button id="btn-submit-student-task" onclick="submitStudentTask()" class="kid-btn w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-sm">
+                <button id="btn-submit-student-task" onclick="submitStudentTask()" class="kid-btn w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-sm sm:text-base">
                     Kirim Jawaban & Cek Nilai Otomatis! 🌟
                 </button>
             </div>
@@ -591,7 +658,7 @@
 
     <!-- Modal Hasil Koreksi & Nilai Otomatis Siswa -->
     <div id="modal-auto-grade-result" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white rounded-t-[2rem] sm:rounded-[2rem] border-t-4 sm:border-4 border-emerald-400 max-w-xl w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
+        <div class="bg-white rounded-t-[2rem] sm:rounded-[2rem] border-t-4 sm:border-4 border-emerald-400 max-w-xl w-full max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
             <div class="p-4 sm:p-5 bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 text-white flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2.5">
                     <span class="text-2xl">🏆</span>
@@ -600,7 +667,7 @@
                         <p id="grade-result-task-title" class="text-xs font-bold text-emerald-100">Judul Tugas</p>
                     </div>
                 </div>
-                <button onclick="closeModal('modal-auto-grade-result')" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
+                <button onclick="closeModal('modal-auto-grade-result')" class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
             </div>
             <div class="p-5 sm:p-6 overflow-y-auto modal-scroll space-y-4">
                 <div class="bg-gradient-to-br from-amber-100 via-yellow-50 to-emerald-50 rounded-3xl p-5 border-2 border-amber-300 text-center space-y-1.5">
@@ -615,7 +682,7 @@
                 <div id="grade-result-breakdown" class="space-y-2"></div>
             </div>
             <div class="p-4 bg-slate-50 border-t-2 border-slate-200 flex justify-end shrink-0">
-                <button onclick="closeModal('modal-auto-grade-result')" class="kid-btn w-full sm:w-auto px-6 py-2.5 rounded-xl bg-indigo-600 text-white font-extrabold text-sm">
+                <button onclick="closeModal('modal-auto-grade-result')" class="kid-btn w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 text-white font-extrabold text-sm">
                     Mantap! Kembali ke Beranda 🎉
                 </button>
             </div>
@@ -624,21 +691,21 @@
 
     <!-- Modal Kuis Kilat Ramah Anak -->
     <div id="modal-quiz" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white rounded-t-[2rem] sm:rounded-[2rem] border-t-4 sm:border-4 border-emerald-300 max-w-lg w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
+        <div class="bg-white rounded-t-[2rem] sm:rounded-[2rem] border-t-4 sm:border-4 border-emerald-300 max-w-lg w-full max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
             <div class="p-4 sm:p-5 bg-gradient-to-r from-emerald-400 to-teal-500 text-white flex items-center justify-between shrink-0">
                 <h3 class="text-base sm:text-lg font-bold flex items-center gap-2"><span>🎮</span> Kuis Kilat Bintang Prestasi</h3>
-                <button onclick="closeModal('modal-quiz')" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
+                <button onclick="closeModal('modal-quiz')" class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
             </div>
             <div class="p-5 sm:p-6 space-y-4 overflow-y-auto modal-scroll">
                 <div class="flex items-center justify-between">
-                    <span id="quiz-subject-badge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">Mapel</span>
-                    <span class="text-xs font-extrabold text-amber-600">Hadiah: +2 ⭐</span>
+                    <span id="quiz-subject-badge" class="px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">Mapel</span>
+                    <span class="text-xs font-extrabold text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">Hadiah: +2 ⭐</span>
                 </div>
                 <p id="quiz-question-text" class="text-base sm:text-lg font-bold text-slate-900 leading-snug">Pertanyaan kuis...</p>
                 <div id="quiz-options-container" class="space-y-2.5"></div>
                 <div id="quiz-feedback" class="hidden p-3.5 rounded-2xl text-sm font-extrabold"></div>
                 <div class="flex justify-end pt-2">
-                    <button onclick="nextQuizQuestion()" class="kid-btn w-full sm:w-auto px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-extrabold">Soal Berikutnya ➡️</button>
+                    <button onclick="nextQuizQuestion()" class="kid-btn w-full sm:w-auto px-5 py-3 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-extrabold">Soal Berikutnya ➡️</button>
                 </div>
             </div>
         </div>
@@ -749,10 +816,10 @@
         </div>
     </div>
 
-    <!-- Toast Notifikasi Ramah -->
-    <div id="toast-box" class="fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-3 right-3 sm:left-auto sm:right-5 z-50 hidden transform transition-all duration-300">
-        <div id="toast-content" class="px-4 sm:px-5 py-3.5 rounded-2xl bg-slate-900 text-white text-xs sm:text-sm font-extrabold shadow-xl flex items-center gap-2.5 border-2 border-white/20">
-            <span id="toast-icon">✨</span>
+    <!-- Toast Notifikasi Ramah Anak (Diletakkan di atas bilah bawah mobile) -->
+    <div id="toast-box" class="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] sm:bottom-5 left-3.5 right-3.5 sm:left-auto sm:right-5 z-50 hidden transform transition-all duration-300">
+        <div id="toast-content" class="px-4 sm:px-5 py-3.5 rounded-2xl bg-indigo-950/95 text-white text-xs sm:text-sm font-extrabold shadow-xl flex items-center gap-2.5 border-2 border-amber-300">
+            <span id="toast-icon" class="text-lg">✨</span>
             <span id="toast-message">Pesan notifikasi</span>
         </div>
     </div>
@@ -976,6 +1043,13 @@
             }, 3400);
         }
 
+        window.scrollToStudentSection = function(elId) {
+            const target = document.getElementById(elId);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        };
+
         window.openModal = function(id) {
             document.getElementById(id)?.classList.remove('hidden');
         };
@@ -1128,7 +1202,6 @@
             const keyMap = parseAnswerKeyMap(task?.answerKey || '');
             const hasKey = Object.keys(keyMap).length > 0;
 
-            // 1. Jika soal memiliki nomor terstruktur & kunci jawaban tersedia
             if (structuredAnswers && structuredAnswers.length > 0 && hasKey) {
                 let totalPoints = 0;
                 let maxPoints = 0;
@@ -1206,7 +1279,6 @@
                 }
             }
 
-            // 2. Jika tugas berupa uraian bebas atau tanpa kunci eksplisit -> gunakan AI Evaluator (dengan fallback heuristik)
             const cleanStudentText = String(rawAnswerText || '').replace(/\[Catatan Fokus:[^\]]+\]/g, '').trim();
             const aiEvalPrompt = `Kamu adalah guru SD yang ramah dan objektif. Nilai jawaban siswa berikut pada skala 0 sampai 100.
 Mata Pelajaran: ${task?.subject || 'Umum'}
@@ -1275,7 +1347,6 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
                 }
             } catch (e) {}
 
-            // 3. Fallback penilaian otomatis berbasis kelengkapan & kata kunci jika offline
             if (hasKey) {
                 const allKeys = Object.values(keyMap).join(' ');
                 const sim = computeKeywordSimilarity(cleanStudentText, allKeys);
@@ -1356,11 +1427,11 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
                 if (!btn || !circle) return;
 
                 if (opt.letter === letter) {
-                    btn.className = 'w-full text-left px-4 py-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-950 text-sm font-extrabold transition flex items-center gap-3 shadow-sm';
-                    circle.className = 'w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shrink-0';
+                    btn.className = 'w-full text-left px-4 py-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-950 text-sm sm:text-base font-extrabold transition flex items-center gap-3 shadow-sm';
+                    circle.className = 'w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shrink-0';
                 } else {
-                    btn.className = 'w-full text-left px-4 py-3 rounded-2xl border-2 border-slate-200 hover:border-indigo-300 bg-white text-slate-800 text-sm font-bold transition flex items-center gap-3';
-                    circle.className = 'w-7 h-7 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-bold shrink-0';
+                    btn.className = 'w-full text-left px-4 py-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-300 bg-white text-slate-800 text-sm sm:text-base font-bold transition flex items-center gap-3';
+                    circle.className = 'w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-bold shrink-0';
                 }
             });
         };
@@ -1397,6 +1468,10 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
             }
             appState.studentProfileName = nameInput;
             document.getElementById('submit-student-name').value = nameInput;
+            const greetPill = document.getElementById('student-greeting-pill');
+            if (greetPill) {
+                greetPill.innerHTML = `<span class="animate-wiggle inline-block">👋</span> Halo, ${escapeHTML(nameInput)}!`;
+            }
             logStudentActivity('Kehadiran', `Hadir & siap belajar di kelas`);
             renderStudentDashboard();
             showToast(`Halo ${nameInput}! Kehadiranmu sudah tercatat untuk Bapak/Ibu Guru.`, '✅');
@@ -1414,6 +1489,10 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
             }
 
             const activeTeacher = appState.teachers.find(t => t.id === appState.activeStudentTeacherId);
+            const classPill = document.getElementById('active-class-pill');
+            if (classPill) {
+                classPill.textContent = `🏫 ${activeTeacher ? activeTeacher.room : appState.activeStudentTeacherId}`;
+            }
             const classInput = document.getElementById('submit-student-class');
             if (classInput) {
                 classInput.value = activeTeacher ? activeTeacher.room : appState.activeStudentTeacherId;
@@ -1439,19 +1518,22 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
             const teacherView = document.getElementById('view-teacher');
             const btnStudent = document.getElementById('btn-role-student');
             const btnTeacher = document.getElementById('btn-role-teacher');
+            const mobileBottomNav = document.getElementById('mobile-student-bottom-nav');
 
             if (role === 'student') {
                 studentView.classList.remove('hidden');
                 teacherView.classList.add('hidden');
-                btnStudent.className = 'flex-1 sm:flex-initial justify-center px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 sm:gap-2 bg-white text-indigo-700 shadow-sm';
-                btnTeacher.className = 'flex-1 sm:flex-initial justify-center px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 sm:gap-2 text-amber-900 hover:text-indigo-700';
+                mobileBottomNav?.classList.remove('hidden');
+                btnStudent.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm';
+                btnTeacher.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 text-amber-900 hover:text-indigo-700';
                 syncClassroomSelectorUI();
                 renderStudentDashboard();
             } else {
                 studentView.classList.add('hidden');
                 teacherView.classList.remove('hidden');
-                btnTeacher.className = 'flex-1 sm:flex-initial justify-center px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 sm:gap-2 bg-white text-indigo-700 shadow-sm';
-                btnStudent.className = 'flex-1 sm:flex-initial justify-center px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 sm:gap-2 text-amber-900 hover:text-indigo-700';
+                mobileBottomNav?.classList.add('hidden');
+                btnTeacher.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm';
+                btnStudent.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 text-amber-900 hover:text-indigo-700';
                 renderTeacherDashboard();
             }
         };
@@ -1553,7 +1635,7 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
         window.logoutTeacherAccount = function() {
             appState.currentTeacher = null;
             document.getElementById('teacher-lock-icon').className = 'fa-solid fa-lock text-xs text-amber-600';
-            document.getElementById('teacher-nav-label').textContent = 'Ruang Guru';
+            document.getElementById('teacher-nav-label').textContent = 'Guru';
             switchRole('student');
             showToast('Anda telah keluar dari Ruang Guru.', '🔒');
         };
@@ -1643,7 +1725,7 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
             renderTeacherLists();
         }
 
-        // Render Halaman Siswa (Otomatis Memuat Materi & Tugas/Soal Terbaru Guru Kelas Aktif)
+        // Render Halaman Siswa
         window.setSubjectFilter = function(subId) {
             appState.selectedSubject = subId;
             const meta = getSubjectMeta(subId);
@@ -1657,8 +1739,8 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
                 const isActive = appState.selectedSubject === sub.id;
                 return `
                     <button onclick="setSubjectFilter('${sub.id}')"
-                        class="kid-btn whitespace-nowrap px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition-all flex items-center gap-2 ${isActive ? 'bg-indigo-600 text-white border-indigo-700 scale-105' : 'bg-white text-slate-700 border-amber-200 hover:bg-amber-50'}">
-                        <span class="text-base">${sub.emoji}</span>
+                        class="kid-btn snap-start whitespace-nowrap px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition-all flex items-center gap-2 ${isActive ? 'bg-indigo-600 text-white border-indigo-700 scale-[1.02]' : 'bg-white text-slate-700 border-amber-200 hover:bg-amber-50'}">
+                        <span class="text-base sm:text-lg">${sub.emoji}</span>
                         <span>${sub.name}</span>
                     </button>
                 `;
@@ -1712,7 +1794,7 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
             const latestTasks = classTasks.slice(0, 3);
             if (latestTasks.length === 0) {
                 homeTasksStrip.innerHTML = `
-                    <div class="col-span-full bg-white/90 rounded-2xl p-4 text-center text-sm font-bold text-amber-800 border-2 border-dashed border-amber-300">
+                    <div class="col-span-full bg-white/95 rounded-3xl p-5 text-center text-sm font-bold text-amber-800 border-2 border-dashed border-amber-300">
                         🎉 Belum ada tugas baru di kelas ini. Yuk baca materi atau main kuis bintang!
                     </div>
                 `;
@@ -1722,28 +1804,28 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
                     const dl = getDeadlineStatus(task.deadline);
                     const prevSub = getLatestStudentSubmissionForTask(task.id);
                     const statusBadge = prevSub && prevSub.score !== ''
-                        ? `<button type="button" onclick="viewPreviousAutoGrade('${prevSub.id}')" class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold tracking-wide cursor-pointer">Nilai: ${escapeHTML(prevSub.score)} 🏆</button>`
+                        ? `<button type="button" onclick="viewPreviousAutoGrade('${prevSub.id}')" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold tracking-wide cursor-pointer shadow-xs">Nilai: ${escapeHTML(prevSub.score)} 🏆</button>`
                         : task.updatedAt
                             ? `<span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold tracking-wide">DIPERBARUI ✨</span>`
                             : `<span class="px-2.5 py-0.5 rounded-full bg-pink-500 text-white text-[10px] font-extrabold tracking-wide">NILAI OTOMATIS ⚡</span>`;
                     return `
-                        <div class="kid-card bg-white p-4 border-amber-300 flex flex-col justify-between">
+                        <div class="kid-card bg-white p-4 sm:p-5 border-amber-300 flex flex-col justify-between">
                             <div>
-                                <div class="flex items-center justify-between gap-2 mb-2">
+                                <div class="flex items-center justify-between gap-2 mb-2.5">
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${subMeta.color}">
                                         <span>${subMeta.emoji}</span> ${escapeHTML(task.subject)}
                                     </span>
                                     ${statusBadge}
                                 </div>
-                                <h3 class="font-bold text-slate-900 text-base line-clamp-1">${escapeHTML(task.title)}</h3>
-                                <p class="text-xs font-semibold text-slate-600 mt-1 line-clamp-2 whitespace-pre-line">${escapeHTML(task.description)}</p>
+                                <h3 class="font-bold text-slate-900 text-base sm:text-lg line-clamp-1">${escapeHTML(task.title)}</h3>
+                                <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-1 line-clamp-2 whitespace-pre-line">${escapeHTML(task.description)}</p>
                             </div>
-                            <div class="mt-3 pt-2.5 border-t-2 border-amber-100 flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-extrabold ${dl.expired ? 'text-rose-600' : 'text-amber-700'}">
+                            <div class="mt-4 pt-3 border-t-2 border-amber-100 flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold ${dl.expired ? 'text-rose-600' : 'text-amber-700'}">
                                     ⏰ ${dl.text}
                                 </span>
                                 <button onclick="openSubmitTaskModal('${task.id}')" ${dl.expired ? 'disabled' : ''}
-                                    class="kid-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition ${dl.expired ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white'}">
+                                    class="kid-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition ${dl.expired ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white'}">
                                     ${dl.expired ? 'Ditutup' : 'Kerjakan 🚀'}
                                 </button>
                             </div>
@@ -1782,9 +1864,9 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
                                 <h4 class="font-bold text-slate-900 text-lg leading-snug mb-2">${escapeHTML(mat.title)}</h4>
                                 <p class="text-xs sm:text-sm font-semibold text-slate-600 line-clamp-3 leading-relaxed">${escapeHTML(mat.content)}</p>
                             </div>
-                            <div class="mt-4 pt-3 border-t-2 border-slate-100 flex items-center justify-between">
+                            <div class="mt-4 pt-3 border-t-2 border-slate-100 flex items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-slate-500">📅 ${escapeHTML(mat.createdAt)}</span>
-                                <button onclick="openMaterialModal('${mat.id}')" class="kid-btn px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-xs font-extrabold text-white flex items-center gap-1.5">
+                                <button onclick="openMaterialModal('${mat.id}')" class="kid-btn px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5">
                                     Baca Materi 📖
                                 </button>
                             </div>
@@ -1814,7 +1896,7 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
                                     <span>${subMeta.emoji}</span> ${escapeHTML(task.subject)}
                                 </span>
                                 <div class="flex items-center gap-1.5">
-                                    ${prevSub && prevSub.score !== '' ? `<button type="button" onclick="viewPreviousAutoGrade('${prevSub.id}')" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-extrabold">Nilai: ${escapeHTML(prevSub.score)} 🏆</button>` : ''}
+                                    ${prevSub && prevSub.score !== '' ? `<button type="button" onclick="viewPreviousAutoGrade('${prevSub.id}')" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-extrabold">Nilai: ${escapeHTML(prevSub.score)} 🏆</button>` : ''}
                                     <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold ${dl.badgeClass}">
                                         <i class="fa-regular fa-clock"></i> ${dl.text}
                                     </span>
@@ -1862,7 +1944,7 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
                                     <p class="text-xs font-semibold text-slate-600">Dokumen PDF Lampiran Guru</p>
                                 </div>
                             </div>
-                            <a href="${mat.attachment.url}" download="${escapeHTML(mat.attachment.name)}" target="_blank" class="kid-btn px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold">
+                            <a href="${mat.attachment.url}" download="${escapeHTML(mat.attachment.name)}" target="_blank" class="kid-btn px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold flex items-center justify-center">
                                 Buka / Unduh PDF 📥
                             </a>
                         </div>
@@ -1919,11 +2001,11 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
                                     <span class="px-2.5 py-1 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shrink-0">No. ${escapeHTML(q.number)}</span>
                                     <p class="text-sm sm:text-base font-bold text-slate-900 leading-snug whitespace-pre-line">${escapeHTML(q.text)}</p>
                                 </div>
-                                <div class="space-y-2 pl-1">
+                                <div class="space-y-2.5 pl-0 sm:pl-1">
                                     ${q.options.map(opt => `
                                         <button type="button" id="task-q-${idx}-opt-${opt.letter}" onclick="selectInteractiveTaskOption(${idx}, '${opt.letter}')"
-                                            class="w-full text-left px-4 py-3 rounded-2xl border-2 border-slate-200 hover:border-indigo-300 bg-white text-slate-800 text-sm font-bold transition flex items-center gap-3">
-                                            <span id="task-q-${idx}-circle-${opt.letter}" class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-bold shrink-0">${opt.letter}</span>
+                                            class="w-full text-left px-4 py-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-300 bg-white text-slate-800 text-sm sm:text-base font-bold transition flex items-center gap-3">
+                                            <span id="task-q-${idx}-circle-${opt.letter}" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-bold shrink-0">${opt.letter}</span>
                                             <span>${escapeHTML(opt.text)}</span>
                                         </button>
                                     `).join('')}
@@ -2086,8 +2168,8 @@ Berikan respons HANYA dalam format JSON valid persis seperti ini tanpa markdown:
 
             document.getElementById('quiz-options-container').innerHTML = q.options.map((opt, idx) => `
                 <button onclick="checkQuizAnswer(${idx})"
-                    class="kid-btn w-full text-left px-4 py-3 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 text-sm font-extrabold text-slate-800 transition flex items-center gap-3">
-                    <span class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold">${String.fromCharCode(65 + idx)}</span>
+                    class="kid-btn w-full text-left px-4 py-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 text-sm sm:text-base font-extrabold text-slate-800 transition flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">${String.fromCharCode(65 + idx)}</span>
                     <span>${escapeHTML(opt)}</span>
                 </button>
             `).join('');
@@ -2298,7 +2380,7 @@ Bagian 5 - Ayo Berlatih & Refleksi: 3 pertanyaan diskusi/latihan ringan untuk me
             showToast(`Materi berhasil diterbitkan ke siswa ${appState.currentTeacher.room}!`, '🚀');
         };
 
-        // Manajemen Buat & Edit Tugas / Soal (Langsung Sinkron ke Laman Siswa)
+        // Manajemen Buat & Edit Tugas / Soal
         async function fetchWithRetry(url, options, maxRetries = 3) {
             let delay = 1000;
             for (let attempt = 0; attempt <= maxRetries; attempt++) {
@@ -2725,7 +2807,6 @@ KUNCI_JAWABAN:
             showToast(`Nilai untuk ${sub.studentName} tersimpan!`, '✅');
         };
 
-        // Koreksi Otomatis Ulang untuk 1 Siswa atau Semua Siswa di Kelas Guru
         function reconstructStructuredAnswersFromText(answerText, task) {
             if (!task) return [];
             const parsedTask = parseTaskDescriptionToQuestions(task.description);
@@ -2809,7 +2890,7 @@ KUNCI_JAWABAN:
             }
             if (btn) {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Koreksi Otomatis Semua Jawaban';
+                btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Koreksi Semua';
             }
             showToast(`Berhasil mengoreksi otomatis ${mySubs.length} jawaban siswa!`, '🎉');
         };
@@ -2852,10 +2933,10 @@ KUNCI_JAWABAN:
                                 <p class="text-xs text-slate-600 mt-1 whitespace-pre-line">${escapeHTML(t.description)}</p>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
-                                <button onclick="editExistingTask('${t.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold transition">
-                                    <i class="fa-solid fa-pen"></i> Edit Soal
+                                <button onclick="editExistingTask('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold transition">
+                                    <i class="fa-solid fa-pen"></i> Edit
                                 </button>
-                                <button onclick="deleteItem('task', '${t.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold transition">
+                                <button onclick="deleteItem('task', '${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold transition">
                                     Hapus
                                 </button>
                             </div>
@@ -2886,12 +2967,12 @@ KUNCI_JAWABAN:
                             ${sub.autoGradeSummary ? `<p class="text-[11px] font-bold text-emerald-700">Hasil Koreksi: ${escapeHTML(sub.autoGradeSummary)} — ${escapeHTML(sub.autoGradeFeedback || '')}</p>` : ''}
                             <span class="text-[11px] text-slate-400">Dikirim: ${escapeHTML(sub.submittedAt)}</span>
                         </div>
-                        <div class="flex sm:flex-col items-center sm:items-end gap-2 shrink-0">
+                        <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
                             <div class="flex items-center gap-2">
                                 <label class="text-xs font-extrabold text-slate-700">Nilai:</label>
                                 <input type="number" min="0" max="100" value="${escapeHTML(sub.score)}" placeholder="0-100" onchange="saveStudentScore('${sub.id}', this.value)" class="w-20 rounded-xl border-2 border-emerald-300 px-2.5 py-1.5 text-sm font-extrabold text-center focus:outline-none">
                             </div>
-                            <button type="button" onclick="reAutoGradeSingleSubmission('${sub.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-extrabold transition flex items-center gap-1">
+                            <button type="button" onclick="reAutoGradeSingleSubmission('${sub.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-extrabold transition flex items-center gap-1">
                                 <i class="fa-solid fa-rotate"></i> Koreksi Otomatis
                             </button>
                         </div>
